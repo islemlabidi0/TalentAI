@@ -33,4 +33,36 @@ export async function api(path, body, method = body ? "POST" : "GET") {
   return data;
 }
 
+export async function uploadFile(path, file) {
+  const formData = new FormData();
+  formData.append('cv', file);
+
+  let res = await fetch(`/api${path}`, {
+    method: 'POST',
+    headers: {
+      "X-Requested-With": "fetch",
+      ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+    },
+    body: formData,
+  });
+
+  let data = await res.json().catch(() => ({}));
+  
+  // Try to refresh if unauthorized
+  if (res.status === 401 && accessToken && (await refreshSession())) {
+    res = await fetch(`/api${path}`, {
+      method: 'POST',
+      headers: {
+        "X-Requested-With": "fetch",
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+      },
+      body: formData,
+    });
+    data = await res.json().catch(() => ({}));
+  }
+
+  if (!res.ok) throw new Error(data?.error ?? "Upload failed");
+  return data;
+}
+
 export const clearToken = () => (accessToken = null);

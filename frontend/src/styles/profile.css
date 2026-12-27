@@ -150,7 +150,7 @@
 
 .btn-edit-sidebar {
   width: calc(100% - 4rem);
-  margin: 0 2rem 2rem;
+  margin: 0 2rem 1rem;
   padding: 0.9rem;
   background: var(--gradient);
   color: white;
@@ -160,11 +160,32 @@
   font-weight: 600;
   cursor: pointer;
   transition: var(--transition);
+  display: block;
 }
 
 .btn-edit-sidebar:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.btn-upload-cv {
+  width: calc(100% - 4rem);
+  margin: 0 2rem 2rem;
+  padding: 0.9rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: block;
+}
+
+.btn-upload-cv:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 62, 234, 0.4);
 }
 
 /* ===== MAIN CONTENT ===== */

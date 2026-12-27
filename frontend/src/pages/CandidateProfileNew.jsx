@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { api } from "../auth/api";
+import { api, uploadFile } from "../auth/api";
 import { useAuth } from "../auth/AuthContext";
 import Header from "../components/Header";
 import Modal from "../components/Modal";
+import CVUpload from "../components/CVUpload";
 import "../styles/profile.css";
 
 export default function CandidateProfile() {
@@ -22,6 +23,7 @@ export default function CandidateProfile() {
 
   // Modal states
   const [isEditingBasicInfo, setIsEditingBasicInfo] = useState(false);
+  const [isUploadingCV, setIsUploadingCV] = useState(false);
   const [isAddingEducation, setIsAddingEducation] = useState(false);
   const [isEditingEducation, setIsEditingEducation] = useState(false);
   const [isAddingExperience, setIsAddingExperience] = useState(false);
@@ -213,6 +215,170 @@ export default function CandidateProfile() {
     }
   };
 
+  const handleCVParsed = async (parsedData) => {
+    console.log('Received parsed CV data:', parsedData);
+    
+    setMessage("✓ CV uploaded! Importing your data...", "success");
+    let skillsAdded = 0;
+    let experienceImportFailures = 0;
+    let educationImportFailures = 0;
+    
+    try {
+      // Import skills first so unrelated profile validation cannot block them.
+      if (parsedData.skills && parsedData.skills.length > 0) {
+        console.log('Adding skills:', parsedData.skills);
+        const importResult = await api("/me/profile/skills/import", {
+          skillNames: parsedData.skills,
+        });
+        skillsAdded = importResult.addedCount;
+        const updatedSkills = await api("/me/profile/skills");
+        setSkills(updatedSkills);
+        const updatedAvailableSkills = await api("/skills");
+        setAvailableSkills(updatedAvailableSkills);
+      }
+
+      // Update basic profile info.
+      const updatedBasicForm = {
+        phone: parsedData.phone || profile.phone || "",
+        location: parsedData.location || profile.location || "",
+        headline: parsedData.headline || profile.headline || "",
+        bio: parsedData.bio || profile.bio || "",
+        linkedin: parsedData.linkedin || profile.linkedin || "",
+        github: parsedData.github || profile.github || "",
+        portfolio: parsedData.portfolio || profile.portfolio || "",
+      };
+      const updatedProfile = await api("/me/profile", updatedBasicForm, "PUT");
+      setProfile(updatedProfile);
+      setBasicForm(updatedProfile);
+      
+      // 3. Add experience if any was extracted
+      if (parsedData.experience && parsedData.experience.length > 0) {
+        console.log('Adding experience:', parsedData.experience);
+        const existingExperience = await api("/me/profile/experience");
+        const normalize = (value) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const sameExperience = (left, right) =>
+          normalize(left.position) === normalize(right.position) &&
+          normalize(left.company) === normalize(right.company);
+
+        for (const oldEntry of existingExperience) {
+          const replacedByCV = parsedData.experience.some(exp => sameExperience(oldEntry, exp));
+          if (String(oldEntry.start_date).slice(0, 10) === "2024-01-01" && !replacedByCV) {
+            await api(`/me/profile/experience/${oldEntry.experience_id}`, undefined, "DELETE");
+          }
+        }
+
+        for (const exp of parsedData.experience) {
+          if (exp.position && exp.company && exp.startDate) {
+            try {
+              const body = {
+                position: exp.position,
+                company: exp.company,
+                location: exp.location || "",
+                startDate: exp.startDate,
+                endDate: exp.endDate || null,
+                isCurrent: Boolean(exp.isCurrent),
+                description: exp.description || ""
+              };
+              const existing = existingExperience.find(item =>
+                sameExperience(item, exp)
+              );
+              if (existing) {
+                await api(`/me/profile/experience/${existing.experience_id}`, body, "PUT");
+              } else {
+                await api("/me/profile/experience", body);
+              }
+            } catch (err) {
+              console.error('Error adding CV experience:', err);
+              experienceImportFailures++;
+            }
+          }
+        }
+        // Reload experience
+        const updatedExperience = await api("/me/profile/experience");
+        setExperience(updatedExperience);
+      }
+      
+      // 4. Add education if any was extracted
+      if (parsedData.education && parsedData.education.length > 0) {
+        console.log('Adding education:', parsedData.education);
+        const existingEducation = await api("/me/profile/education");
+        const normalize = (value) => String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const sameEducation = (left, right) =>
+          normalize(left.degree) === normalize(right.degree) &&
+          normalize(left.institution) === normalize(right.institution);
+
+        // These dates were hard-coded by the previous CV importer, not parsed from the CV.
+        for (const oldEntry of existingEducation) {
+          const wasImportedWithPlaceholderDates =
+            String(oldEntry.start_date).slice(0, 10) === "2020-09-01" &&
+            String(oldEntry.end_date).slice(0, 10) === "2024-06-01";
+          const replacedByCV = parsedData.education.some(edu => sameEducation(oldEntry, edu));
+          if (wasImportedWithPlaceholderDates && !replacedByCV) {
+            await api(`/me/profile/education/${oldEntry.education_id}`, undefined, "DELETE");
+          }
+        }
+
+        for (const edu of parsedData.education) {
+          if (edu.degree && edu.institution) {
+            try {
+              const body = {
+                institution: edu.institution,
+                degree: edu.degree,
+                field: edu.field || "",
+                startDate: edu.startDate || undefined,
+                endDate: edu.endDate || null,
+                description: edu.description || ""
+              };
+              const existing = existingEducation.find(item =>
+                sameEducation(item, edu)
+              );
+              if (existing) {
+                await api(`/me/profile/education/${existing.education_id}`, body, "PUT");
+              } else {
+                await api("/me/profile/education", body);
+              }
+            } catch (err) {
+              console.error('Error adding CV education:', err);
+              educationImportFailures++;
+            }
+          }
+        }
+        // Reload education
+        const updatedEducation = await api("/me/profile/education");
+        setEducation(updatedEducation);
+      }
+      
+      let successMsg = "✓ Profile imported successfully! ";
+      if (parsedData.skills && parsedData.skills.length > 0) {
+        successMsg += `Added ${skillsAdded} skills from your CV. `;
+      } else {
+        successMsg += "No skills could be detected; check that the CV contains selectable text and a skills section. ";
+      }
+      if (parsedData.experience && parsedData.experience.length > 0) {
+        successMsg += `Added ${parsedData.experience.length} work experiences. `;
+      }
+      if (parsedData.education && parsedData.education.length > 0) {
+        successMsg += `Added ${parsedData.education.length} education entries. `;
+      }
+      if (experienceImportFailures > 0 || educationImportFailures > 0) {
+        successMsg += `Some entries could not be saved (${experienceImportFailures} experience, ${educationImportFailures} education). `;
+      }
+      successMsg += "Please review and update dates and details as needed.";
+      
+      setMessage(successMsg, parsedData.skills && parsedData.skills.length > 0 ? "success" : "error");
+      
+    } catch (error) {
+      console.error('Error importing CV data:', error);
+      setMessage(`CV uploaded, but some profile data couldn't be imported: ${error.message}`, "error");
+    }
+    
+    setTimeout(() => setMessageText(""), 10000);
+  };
+
+  const handleCVUpload = async (file) => {
+    return await uploadFile('/me/cv/upload', file);
+  };
+
   if (loading) return <div className="loading">Loading your profile...</div>;
 
   const fullName = user?.fullName || "Candidate";
@@ -282,6 +448,13 @@ export default function CandidateProfile() {
 
           <button className="btn-edit-sidebar" onClick={() => { setBasicForm({ ...profile }); setIsEditingBasicInfo(true); }}>
             Edit Profile
+          </button>
+          
+          <button 
+            className="btn-upload-cv"
+            onClick={() => setIsUploadingCV(true)}
+          >
+            📄 Upload CV
           </button>
         </aside>
 
@@ -822,6 +995,15 @@ export default function CandidateProfile() {
             <button type="submit" className="btn-primary">Add Skill</button>
           </div>
         </form>
+      </Modal>
+
+      {/* CV Upload Modal */}
+      <Modal isOpen={isUploadingCV} onClose={() => setIsUploadingCV(false)} title="Upload Your CV">
+        <CVUpload 
+          onCVParsed={handleCVParsed}
+          onClose={() => setIsUploadingCV(false)}
+          uploadFunction={handleCVUpload}
+        />
       </Modal>
     </>
   );

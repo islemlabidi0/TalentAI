@@ -301,6 +301,58 @@ router.get("/skills", ...requireRole("CANDIDATE"), handle(async (req, res) => {
   res.json(rows);
 }));
 
+const importedSkillsSchema = z.object({
+  skillNames: z.array(z.string().trim().min(2).max(100)).max(100),
+});
+
+router.post("/skills/import", ...requireRole("CANDIDATE"), handle(async (req, res) => {
+  const parsed = importedSkillsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid CV skills", details: parsed.error });
+  }
+
+  const skillNames = [...new Map(
+    parsed.data.skillNames.map(name => [name.toLowerCase(), name])
+  ).values()];
+  const client = await pool.connect();
+  let addedCount = 0;
+
+  try {
+    await client.query("BEGIN");
+    for (const name of skillNames) {
+      const insertedSkill = await client.query(
+        `INSERT INTO skills (name, category)
+         VALUES ($1, 'Other')
+         ON CONFLICT DO NOTHING
+         RETURNING skill_id`,
+        [name]
+      );
+      const skill = insertedSkill.rows[0] || (await client.query(
+        "SELECT skill_id FROM skills WHERE LOWER(name) = LOWER($1)",
+        [name]
+      )).rows[0];
+
+      const candidateSkill = await client.query(
+        `INSERT INTO candidate_skills (candidate_id, skill_id, level)
+         VALUES ($1, $2, 'Intermediate')
+         ON CONFLICT (candidate_id, skill_id) DO NOTHING
+         RETURNING skill_id`,
+        [req.user.id, skill.skill_id]
+      );
+      if (candidateSkill.rowCount > 0) addedCount++;
+    }
+    await client.query("COMMIT");
+    res.status(201).json({ addedCount });
+  } catch (error) {
+    await client.query("ROLLBACK").catch(rollbackError => {
+      console.error("Could not roll back CV skill import:", rollbackError);
+    });
+    throw error;
+  } finally {
+    client.release();
+  }
+}));
+
 const candidateSkillSchema = z.object({
   skillId: z.number().int().positive(),
   level: z.string().max(30).optional(),

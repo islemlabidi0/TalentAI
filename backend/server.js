@@ -6,6 +6,7 @@ const pool = require("./src/config/database");
 const authRoutes = require("./src/routes/auth");
 const profileRoutes = require("./src/routes/profile");
 const skillsRoutes = require("./src/routes/skills");
+const cvRoutes = require("./src/routes/cv");
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.get("/db-test", async (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/me/profile", profileRoutes);
 app.use("/api/skills", skillsRoutes);
+app.use("/api/me/cv", cvRoutes);
 
 // 404 handler
 app.use((req, res) => {
