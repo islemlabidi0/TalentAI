@@ -1,21 +1,33 @@
-import { useEffect, useState } from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./auth/AuthContext";
+import ProtectedRoute from "./auth/ProtectedRoute";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import { ForgotPassword, ResetPassword, VerifyEmail } from "./pages/EmailPages";
+import CandidateProfile from "./pages/CandidateProfileNew";
+import RecruiterProfile from "./pages/RecruiterProfile";
 
-function App() {
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    fetch("http://localhost:5000/")
-      .then(res => res.json())
-      .then(data => setMessage(data.message))
-      .catch(err => console.error(err));
-  }, []);
-
+export default function App() {
   return (
-    <div>
-      <h1>My React Application</h1>
-      <p>{message}</p>
-    </div>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route element={<ProtectedRoute role="CANDIDATE" />}>
+            <Route path="/candidate" element={<CandidateProfile />} />
+          </Route>
+          <Route element={<ProtectedRoute role="RECRUITER" />}>
+            <Route path="/recruiter" element={<RecruiterProfile />} />
+          </Route>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
-
-export default App;

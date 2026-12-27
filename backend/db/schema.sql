@@ -1,11 +1,11 @@
--- TalentAI : PostgreSQL schema (PostgreSQL 12+)
--- Run inside an empty database:
---   psql -U postgres -d talentai -v ON_ERROR_STOP=1 -f talentai_schema.sql
+-- TalentAI : full PostgreSQL schema (PostgreSQL 12+)
+-- Works on an empty database and on the existing one (safe to run again).
+-- pgAdmin: open in the Query Tool and press F5.
 
 BEGIN;
 
 -- 1. Users (User is abstract; Candidate and Recruiter inherit from it)
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     user_id       BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     full_name     VARCHAR(150) NOT NULL,
     email         VARCHAR(255) NOT NULL,
@@ -14,18 +14,69 @@ CREATE TABLE users (
     role          VARCHAR(10)  NOT NULL CHECK (role IN ('CANDIDATE', 'RECRUITER')),
     UNIQUE (user_id, role)
 );
-CREATE UNIQUE INDEX uq_users_email ON users (LOWER(email));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email ON users (LOWER(email));
 
-CREATE TABLE candidates (
+CREATE TABLE IF NOT EXISTS candidates (
     user_id  BIGINT PRIMARY KEY,
     role     VARCHAR(10) NOT NULL DEFAULT 'CANDIDATE' CHECK (role = 'CANDIDATE'),
     phone    VARCHAR(30),
     location VARCHAR(150),
     headline VARCHAR(200),
+    bio      TEXT,
+    linkedin VARCHAR(255),
+    github   VARCHAR(255),
+    portfolio VARCHAR(255),
     FOREIGN KEY (user_id, role) REFERENCES users (user_id, role) ON DELETE CASCADE
 );
 
-CREATE TABLE recruiters (
+-- Columns added later (needed if the table already existed)
+ALTER TABLE candidates ADD COLUMN IF NOT EXISTS bio       TEXT;
+ALTER TABLE candidates ADD COLUMN IF NOT EXISTS linkedin  VARCHAR(255);
+ALTER TABLE candidates ADD COLUMN IF NOT EXISTS github    VARCHAR(255);
+ALTER TABLE candidates ADD COLUMN IF NOT EXISTS portfolio VARCHAR(255);
+
+-- Candidate's education history
+CREATE TABLE IF NOT EXISTS education (
+    education_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    candidate_id BIGINT       NOT NULL REFERENCES candidates ON DELETE CASCADE,
+    institution  VARCHAR(200) NOT NULL,
+    degree       VARCHAR(150) NOT NULL,
+    field        VARCHAR(150),
+    start_date   DATE,
+    end_date     DATE,
+    description  TEXT
+);
+
+-- Candidate's work experience
+CREATE TABLE IF NOT EXISTS experience (
+    experience_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    candidate_id  BIGINT       NOT NULL REFERENCES candidates ON DELETE CASCADE,
+    company       VARCHAR(200) NOT NULL,
+    position      VARCHAR(150) NOT NULL,
+    location      VARCHAR(150),
+    start_date    DATE         NOT NULL,
+    end_date      DATE,
+    is_current    BOOLEAN      NOT NULL DEFAULT FALSE,
+    description   TEXT
+);
+
+CREATE TABLE IF NOT EXISTS skills (
+    skill_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name     VARCHAR(100) NOT NULL,
+    category VARCHAR(100)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_skills_name ON skills (LOWER(name));
+
+-- Candidate's skills (links to global skills table)
+CREATE TABLE IF NOT EXISTS candidate_skills (
+    candidate_id BIGINT      NOT NULL REFERENCES candidates ON DELETE CASCADE,
+    skill_id     BIGINT      NOT NULL REFERENCES skills,
+    level        VARCHAR(30),  -- e.g., 'Beginner', 'Intermediate', 'Expert'
+    years        NUMERIC(4,1),
+    PRIMARY KEY (candidate_id, skill_id)
+);
+
+CREATE TABLE IF NOT EXISTS recruiters (
     user_id      BIGINT PRIMARY KEY,
     role         VARCHAR(10)  NOT NULL DEFAULT 'RECRUITER' CHECK (role = 'RECRUITER'),
     company_name VARCHAR(150) NOT NULL,
@@ -34,7 +85,7 @@ CREATE TABLE recruiters (
     FOREIGN KEY (user_id, role) REFERENCES users (user_id, role) ON DELETE CASCADE
 );
 
-CREATE TABLE notifications (
+CREATE TABLE IF NOT EXISTS notifications (
     notification_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id         BIGINT      NOT NULL REFERENCES users ON DELETE CASCADE,
     message         TEXT        NOT NULL,
@@ -42,8 +93,20 @@ CREATE TABLE notifications (
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+-- Authentication tokens (for email verification, password reset, refresh tokens)
+CREATE TABLE IF NOT EXISTS auth_tokens (
+    token_id   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id    BIGINT       NOT NULL REFERENCES users ON DELETE CASCADE,
+    type       VARCHAR(20)  NOT NULL CHECK (type IN ('VERIFY', 'RESET', 'REFRESH')),
+    token_hash VARCHAR(64)  NOT NULL UNIQUE,  -- SHA-256 hex
+    expires_at TIMESTAMPTZ  NOT NULL,
+    created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_tokens_user ON auth_tokens (user_id);
+ALTER TABLE auth_tokens ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
 -- 2. Jobs and required skills
-CREATE TABLE jobs (
+CREATE TABLE IF NOT EXISTS jobs (
     job_id               BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     recruiter_id         BIGINT       NOT NULL REFERENCES recruiters,
     title                VARCHAR(200) NOT NULL,
@@ -59,14 +122,7 @@ CREATE TABLE jobs (
     CHECK (borderline_threshold <= preselect_threshold)
 );
 
-CREATE TABLE skills (
-    skill_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    name     VARCHAR(100) NOT NULL,
-    category VARCHAR(100)
-);
-CREATE UNIQUE INDEX uq_skills_name ON skills (LOWER(name));
-
-CREATE TABLE job_requirements (
+CREATE TABLE IF NOT EXISTS job_requirements (
     requirement_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     job_id         BIGINT       NOT NULL REFERENCES jobs ON DELETE CASCADE,
     skill_id       BIGINT       NOT NULL REFERENCES skills,
@@ -77,7 +133,7 @@ CREATE TABLE job_requirements (
 );
 
 -- 3. CVs and their analysis
-CREATE TABLE cvs (
+CREATE TABLE IF NOT EXISTS cvs (
     cv_id        BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     candidate_id BIGINT       NOT NULL REFERENCES candidates ON DELETE CASCADE,
     file_name    VARCHAR(255) NOT NULL,
@@ -87,9 +143,9 @@ CREATE TABLE cvs (
     UNIQUE (cv_id, candidate_id)
 );
 -- at most one default CV per candidate
-CREATE UNIQUE INDEX uq_cvs_default ON cvs (candidate_id) WHERE is_default;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cvs_default ON cvs (candidate_id) WHERE is_default;
 
-CREATE TABLE cv_analyses (
+CREATE TABLE IF NOT EXISTS cv_analyses (
     analysis_id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     cv_id           BIGINT      NOT NULL UNIQUE REFERENCES cvs ON DELETE CASCADE,  -- 0..1
     status          VARCHAR(20) NOT NULL DEFAULT 'PENDING'
@@ -101,7 +157,7 @@ CREATE TABLE cv_analyses (
 );
 
 -- 4. Applications, evaluations, history
-CREATE TABLE applications (
+CREATE TABLE IF NOT EXISTS applications (
     application_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     candidate_id   BIGINT      NOT NULL REFERENCES candidates ON DELETE CASCADE,
     job_id         BIGINT      NOT NULL REFERENCES jobs,
@@ -117,7 +173,7 @@ CREATE TABLE applications (
     FOREIGN KEY (cv_id, candidate_id) REFERENCES cvs (cv_id, candidate_id)
 );
 
-CREATE TABLE evaluations (
+CREATE TABLE IF NOT EXISTS evaluations (
     evaluation_id       BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     application_id      BIGINT       NOT NULL UNIQUE REFERENCES applications ON DELETE CASCADE,  -- 0..1
     compatibility_score NUMERIC(5,2) CHECK (compatibility_score BETWEEN 0 AND 100),
@@ -133,7 +189,7 @@ CREATE TABLE evaluations (
     criteria_version    INTEGER      NOT NULL CHECK (criteria_version > 0)
 );
 
-CREATE TABLE application_history (
+CREATE TABLE IF NOT EXISTS application_history (
     history_id     BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     application_id BIGINT      NOT NULL REFERENCES applications ON DELETE CASCADE,
     status         VARCHAR(20) NOT NULL,
@@ -141,7 +197,7 @@ CREATE TABLE application_history (
 );
 
 -- Record every status change automatically
-CREATE FUNCTION log_application_status() RETURNS TRIGGER AS $$
+CREATE OR REPLACE FUNCTION log_application_status() RETURNS TRIGGER AS $$
 BEGIN
     IF TG_OP = 'INSERT' OR NEW.status IS DISTINCT FROM OLD.status THEN
         INSERT INTO application_history (application_id, status)
@@ -151,17 +207,21 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+DROP TRIGGER IF EXISTS trg_application_status ON applications;
 CREATE TRIGGER trg_application_status
 AFTER INSERT OR UPDATE OF status ON applications
 FOR EACH ROW EXECUTE PROCEDURE log_application_status();
 
 -- 5. Indexes on foreign keys not already covered
-CREATE INDEX idx_notifications_user ON notifications (user_id);
-CREATE INDEX idx_jobs_recruiter     ON jobs (recruiter_id);
-CREATE INDEX idx_requirements_skill ON job_requirements (skill_id);
-CREATE INDEX idx_cvs_candidate      ON cvs (candidate_id);
-CREATE INDEX idx_applications_job   ON applications (job_id);
-CREATE INDEX idx_applications_cv    ON applications (cv_id);
-CREATE INDEX idx_history_app        ON application_history (application_id);
+CREATE INDEX IF NOT EXISTS idx_notifications_user   ON notifications (user_id);
+CREATE INDEX IF NOT EXISTS idx_education_candidate  ON education (candidate_id);
+CREATE INDEX IF NOT EXISTS idx_experience_candidate ON experience (candidate_id);
+CREATE INDEX IF NOT EXISTS idx_candidate_skills_skill ON candidate_skills (skill_id);
+CREATE INDEX IF NOT EXISTS idx_jobs_recruiter       ON jobs (recruiter_id);
+CREATE INDEX IF NOT EXISTS idx_requirements_skill   ON job_requirements (skill_id);
+CREATE INDEX IF NOT EXISTS idx_cvs_candidate        ON cvs (candidate_id);
+CREATE INDEX IF NOT EXISTS idx_applications_job     ON applications (job_id);
+CREATE INDEX IF NOT EXISTS idx_applications_cv      ON applications (cv_id);
+CREATE INDEX IF NOT EXISTS idx_history_app          ON application_history (application_id);
 
 COMMIT;
