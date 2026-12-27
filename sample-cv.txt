@@ -1,0 +1,49 @@
+John Doe
+Full Stack Developer
+john.doe@email.com
++33 6 12 34 56 78
+Location: Paris, France
+
+LinkedIn: https://linkedin.com/in/johndoe
+GitHub: https://github.com/johndoe
+
+PROFESSIONAL SUMMARY
+Passionate Full Stack Developer with 5+ years of experience building scalable web applications. 
+Specialized in React, Node.js, and cloud technologies. Strong problem-solving skills and a 
+track record of delivering high-quality solutions.
+
+SKILLS
+JavaScript, TypeScript, React, Node.js, Express, MongoDB, PostgreSQL, AWS, Docker, Git, 
+REST APIs, GraphQL, CI/CD, Agile, TDD
+
+EXPERIENCE
+
+Senior Full Stack Developer | Tech Solutions Inc
+Paris, France | Jan 2021 - Present
+- Led development of microservices architecture serving 100K+ daily users
+- Implemented CI/CD pipelines reducing deployment time by 60%
+- Mentored junior developers and conducted code reviews
+- Technologies: React, Node.js, PostgreSQL, AWS, Docker
+
+Full Stack Developer | Digital Agency
+Paris, France | Jun 2019 - Dec 2020
+- Developed and maintained 10+ client websites using React and Node.js
+- Implemented RESTful APIs and integrated third-party services
+- Collaborated with design team to create responsive user interfaces
+- Technologies: React, Express, MongoDB, Heroku
+
+Junior Developer | StartUp Co
+Paris, France | Jan 2018 - May 2019
+- Built features for SaaS platform using JavaScript and Python
+- Participated in agile development process
+- Fixed bugs and improved application performance
+
+EDUCATION
+
+Master's in Computer Science | University of Paris
+Paris, France | 2016 - 2018
+Specialized in Software Engineering and Data Science
+
+Bachelor's in Computer Science | Sorbonne University
+Paris, France | 2013 - 2016
+Graduated with Honors
