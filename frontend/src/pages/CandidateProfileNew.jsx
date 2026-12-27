@@ -19,6 +19,14 @@ export default function CandidateProfile() {
   const setMessage = (text, type = "error") => {
     setMessageText(text);
     setMessageType(type);
+    
+    // Auto-dismiss success messages after 4 seconds
+    if (type === "success") {
+      setTimeout(() => {
+        setMessageText("");
+        setMessageType("");
+      }, 4000);
+    }
   };
 
   // Modal states
@@ -107,21 +115,44 @@ export default function CandidateProfile() {
   const updateEducation = async (e) => {
     e.preventDefault();
     try {
-      const updated = await api(`/me/profile/education/${editingId}`, {
+      console.log('=== EDUCATION UPDATE DEBUG ===');
+      console.log('Raw form data:', educationForm);
+      console.log('Start date from form:', educationForm.start_date);
+      console.log('End date from form:', educationForm.end_date);
+      
+      // Don't add -01, the backend expects YYYY-MM-DD but we should send the first day
+      const startDate = educationForm.start_date ? `${educationForm.start_date}-01` : undefined;
+      const endDate = educationForm.currently_studying || !educationForm.end_date
+        ? null
+        : `${educationForm.end_date}-01`;
+      
+      console.log('Converted start date:', startDate);
+      console.log('Converted end date:', endDate);
+      
+      const bodyToSend = {
         institution: educationForm.school,
         degree: educationForm.degree,
         field: educationForm.field_of_study,
-        startDate: educationForm.start_date ? `${educationForm.start_date}-01` : undefined,
-        endDate: educationForm.currently_studying || !educationForm.end_date
-          ? null
-          : `${educationForm.end_date}-01`,
+        startDate: startDate,
+        endDate: endDate,
         description: educationForm.description,
-      }, "PUT");
+      };
+      
+      console.log('Body to send to API:', bodyToSend);
+      
+      const updated = await api(`/me/profile/education/${editingId}`, bodyToSend, "PUT");
+      
+      console.log('Response from API:', updated);
+      console.log('Response start_date:', updated.start_date);
+      console.log('Response end_date:', updated.end_date);
+      
       setEducation((items) => items.map((item) => item.education_id === editingId ? updated : item));
       setIsEditingEducation(false);
       setEducationForm({});
       setEditingId(null);
+      setMessage("Education updated successfully!", "success");
     } catch (error) {
+      console.error('Update education error:', error);
       setMessage(error.message);
     }
   };
@@ -222,6 +253,7 @@ export default function CandidateProfile() {
     let skillsAdded = 0;
     let experienceImportFailures = 0;
     let educationImportFailures = 0;
+    let profileImportFailure = false;
     
     try {
       // Import skills first so unrelated profile validation cannot block them.
@@ -237,20 +269,6 @@ export default function CandidateProfile() {
         setAvailableSkills(updatedAvailableSkills);
       }
 
-      // Update basic profile info.
-      const updatedBasicForm = {
-        phone: parsedData.phone || profile.phone || "",
-        location: parsedData.location || profile.location || "",
-        headline: parsedData.headline || profile.headline || "",
-        bio: parsedData.bio || profile.bio || "",
-        linkedin: parsedData.linkedin || profile.linkedin || "",
-        github: parsedData.github || profile.github || "",
-        portfolio: parsedData.portfolio || profile.portfolio || "",
-      };
-      const updatedProfile = await api("/me/profile", updatedBasicForm, "PUT");
-      setProfile(updatedProfile);
-      setBasicForm(updatedProfile);
-      
       // 3. Add experience if any was extracted
       if (parsedData.experience && parsedData.experience.length > 0) {
         console.log('Adding experience:', parsedData.experience);
@@ -321,14 +339,18 @@ export default function CandidateProfile() {
         for (const edu of parsedData.education) {
           if (edu.degree && edu.institution) {
             try {
+              // Use dates from CV if available, otherwise leave undefined
               const body = {
                 institution: edu.institution,
                 degree: edu.degree,
                 field: edu.field || "",
                 startDate: edu.startDate || undefined,
-                endDate: edu.endDate || null,
+                endDate: edu.endDate || undefined,
                 description: edu.description || ""
               };
+              
+              console.log('Sending education to API:', body);
+              
               const existing = existingEducation.find(item =>
                 sameEducation(item, edu)
               );
@@ -338,14 +360,42 @@ export default function CandidateProfile() {
                 await api("/me/profile/education", body);
               }
             } catch (err) {
-              console.error('Error adding CV education:', err);
+              console.error('Error adding CV education:', err, err.response?.data);
               educationImportFailures++;
             }
+          } else {
+            console.log('Skipping incomplete education:', edu);
           }
         }
         // Reload education
         const updatedEducation = await api("/me/profile/education");
         setEducation(updatedEducation);
+      }
+
+      // Basic profile validation must not prevent importing experience or education.
+      const updatedBasicForm = {
+        phone: parsedData.phone || profile.phone || "",
+        location: parsedData.location || profile.location || "",
+        headline: parsedData.headline || profile.headline || "",
+        bio: parsedData.bio || profile.bio || "",
+        linkedin: parsedData.linkedin || profile.linkedin || "",
+        github: parsedData.github || profile.github || "",
+        portfolio: parsedData.portfolio || profile.portfolio || "",
+      };
+      
+      console.log('Parsed CV data - headline:', parsedData.headline);
+      console.log('Current profile headline:', profile.headline);
+      console.log('Updating profile with:', updatedBasicForm);
+      
+      try {
+        const updatedProfile = await api("/me/profile", updatedBasicForm, "PUT");
+        setProfile(updatedProfile);
+        setBasicForm(updatedProfile);
+        console.log('Profile updated successfully:', updatedProfile);
+        console.log('Updated profile headline:', updatedProfile.headline);
+      } catch (error) {
+        console.error("Error importing CV profile details:", error, error.response?.data);
+        profileImportFailure = true;
       }
       
       let successMsg = "✓ Profile imported successfully! ";
@@ -363,9 +413,17 @@ export default function CandidateProfile() {
       if (experienceImportFailures > 0 || educationImportFailures > 0) {
         successMsg += `Some entries could not be saved (${experienceImportFailures} experience, ${educationImportFailures} education). `;
       }
+      if (profileImportFailure) {
+        successMsg += "Some basic profile details could not be saved. ";
+      }
       successMsg += "Please review and update dates and details as needed.";
       
-      setMessage(successMsg, parsedData.skills && parsedData.skills.length > 0 ? "success" : "error");
+      setMessage(
+        successMsg,
+        parsedData.skills && parsedData.skills.length > 0 &&
+          experienceImportFailures === 0 && educationImportFailures === 0 &&
+          !profileImportFailure ? "success" : "error"
+      );
       
     } catch (error) {
       console.error('Error importing CV data:', error);
@@ -383,9 +441,14 @@ export default function CandidateProfile() {
 
   const fullName = user?.fullName || "Candidate";
   const initials = fullName.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-  const formatDate = (value) => value
-    ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" })
-    : "Present";
+  const formatDate = (value) => {
+    if (!value) return "Present";
+    // Don't use Date object at all - just parse the string directly
+    const dateStr = String(value).slice(0, 10); // YYYY-MM-DD
+    const [year, month, day] = dateStr.split('-');
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${monthNames[parseInt(month) - 1]} ${year}`;
+  };
 
   return (
     <>
@@ -518,8 +581,8 @@ export default function CandidateProfile() {
                           <button onClick={() => {
                             setExperienceForm({
                               ...exp,
-                              start_date: String(exp.start_date || "").slice(0, 7),
-                              end_date: String(exp.end_date || "").slice(0, 7),
+                              start_date: exp.start_date ? String(exp.start_date).slice(0, 7) : "",
+                              end_date: exp.end_date ? String(exp.end_date).slice(0, 7) : "",
                               currently_working: exp.is_current,
                             });
                             setEditingId(exp.experience_id);
@@ -563,12 +626,50 @@ export default function CandidateProfile() {
                         </div>
                         <div className="timeline-actions-modern">
                           <button onClick={() => {
+                            console.log('=== OPENING EDIT EDUCATION ===');
+                            console.log('Raw education object:', edu);
+                            console.log('Database start_date (raw):', edu.start_date);
+                            console.log('Database end_date (raw):', edu.end_date);
+                            console.log('Type of start_date:', typeof edu.start_date);
+                            console.log('Type of end_date:', typeof edu.end_date);
+                            
+                            // Handle both Date objects and strings
+                            let startDateValue = "";
+                            let endDateValue = "";
+                            
+                            if (edu.start_date) {
+                              if (edu.start_date instanceof Date) {
+                                // If it's a Date object, format it properly
+                                const year = edu.start_date.getFullYear();
+                                const month = String(edu.start_date.getMonth() + 1).padStart(2, '0');
+                                startDateValue = `${year}-${month}`;
+                              } else {
+                                // If it's a string, just slice it
+                                startDateValue = String(edu.start_date).slice(0, 7);
+                              }
+                            }
+                            
+                            if (edu.end_date) {
+                              if (edu.end_date instanceof Date) {
+                                // If it's a Date object, format it properly
+                                const year = edu.end_date.getFullYear();
+                                const month = String(edu.end_date.getMonth() + 1).padStart(2, '0');
+                                endDateValue = `${year}-${month}`;
+                              } else {
+                                // If it's a string, just slice it
+                                endDateValue = String(edu.end_date).slice(0, 7);
+                              }
+                            }
+                            
+                            console.log('Extracted start_date for form:', startDateValue);
+                            console.log('Extracted end_date for form:', endDateValue);
+                            
                             setEducationForm({
                               ...edu,
                               school: edu.institution,
                               field_of_study: edu.field || "",
-                              start_date: String(edu.start_date || "").slice(0, 7),
-                              end_date: String(edu.end_date || "").slice(0, 7),
+                              start_date: startDateValue,
+                              end_date: endDateValue,
                               currently_studying: !edu.end_date,
                             });
                             setEditingId(edu.education_id);

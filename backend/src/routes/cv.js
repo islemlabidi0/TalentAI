@@ -93,11 +93,22 @@ function findDateRange(line) {
 }
 
 function normalizeHeading(line) {
-  return line.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/:$/, "").trim();
+  return line.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/^[\s\-*•]+|[\s:|]+$/g, "").replace(/\s+/g, " ").trim();
 }
 
 function isLocationText(value) {
-  return /(?:^[A-ZÀ-ÿ][\wÀ-ÿ .'-]+,\s*[A-ZÀ-ÿ]|^(?:location|based in|ville|adresse)\s*:)/i.test(value.trim());
+  const text = value.trim();
+  if (/^(?:location|based in|ville|adresse)\s*:/i.test(text)) return true;
+  if (text.length > 40 || /\b(?:degree|bachelor|master|ph\.?d|diploma|licen[cs]e|dipl[oô]me|universit[eé]|facult[eé]|college|school|lyc[eé]e|institute|institut|[eé]cole)\b/i.test(text)) return false;
+  const [place, country] = text.split(",", 2);
+  return Boolean(
+    country &&
+    place.length <= 30 &&
+    place.trim().split(/\s+/).length <= 4 &&
+    /^[A-ZÀ-ÿ]/i.test(place.trim()) &&
+    /^[A-ZÀ-ÿ]/i.test(country.trim())
+  );
 }
 
 function splitTitleAndOrganization(value) {
@@ -105,10 +116,6 @@ function splitTitleAndOrganization(value) {
   return parts.length > 1
     ? { title: parts[0], organization: parts.slice(1).join(" - ") }
     : { title: value.trim(), organization: "" };
-}
-
-function escapeRegExp(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 // Improved CV text parser (extracts basic info from plain text)
@@ -195,19 +202,70 @@ function parseCV(text) {
   }
 
   // Extract headline/title (usually second line or after name)
-  for (let i = 1; i < Math.min(5, lines.length); i++) {
+  let headlineAttempts = [];
+  for (let i = 1; i < Math.min(10, lines.length); i++) {
     const line = lines[i];
-    // Skip lines with email, phone, links, location
-    if (line.includes('@') || line.includes('http') || line.includes('|') || 
-        line.includes('+') || line.length > 150) {
+    
+    headlineAttempts.push(`Line ${i}: "${line}"`);
+    
+    // Skip lines with email, phone, links, or pipe separators (contact info)
+    if (line.includes('@')) {
+      headlineAttempts.push(`  → Skipped (email)`);
       continue;
     }
-    // Look for professional titles
-    if (/étudiant|student|developer|engineer|ingénieur|data|analyst/i.test(line)) {
+    if (line.includes('http')) {
+      headlineAttempts.push(`  → Skipped (http link)`);
+      continue;
+    }
+    if (line.includes('linkedin') || line.includes('github')) {
+      headlineAttempts.push(`  → Skipped (social media)`);
+      continue;
+    }
+    if (line.includes('|')) {
+      headlineAttempts.push(`  → Skipped (pipe separator - contact info)`);
+      continue;
+    }
+    if (line.includes('+') && line.match(/\d{10,}/)) {
+      headlineAttempts.push(`  → Skipped (phone number)`);
+      continue;
+    }
+    // Skip location lines
+    if (isLocationText(line)) {
+      headlineAttempts.push(`  → Skipped (location)`);
+      continue;
+    }
+    // Skip lines that look like URLs or domains
+    if (/\.(com|net|org|io|dev|fr|tn|ma|dz|eg)/i.test(line)) {
+      headlineAttempts.push(`  → Skipped (domain/URL)`);
+      continue;
+    }
+    
+    // Headline should be meaningful length
+    if (line.length < 10) {
+      headlineAttempts.push(`  → Skipped (too short: ${line.length} chars)`);
+      continue;
+    }
+    if (line.length > 150) {
+      headlineAttempts.push(`  → Skipped (too long: ${line.length} chars)`);
+      continue;
+    }
+    
+    // Check if it looks like a professional title or student
+    const keywords = /étudiant|student|developer|développeur|engineer|ingénieur|data|analyst|analyste|designer|manager|consultant|architect|architecte|researcher|chercheur|scientist|scientifique|technician|technicien|administrator|administrateur|specialist|spécialiste|coordinator|coordinateur|assistant|stagiaire|intern|master|bachelor|licence|diplôme|fullstack|frontend|backend|devops|software|web|mobile|junior|senior|lead|chef|directeur|director|finance|marketing|business|sales|product|hr|accounting|comptable|financial/i;
+    
+    if (keywords.test(line)) {
       result.headline = line;
+      headlineAttempts.push(`  ✓ SELECTED as headline!`);
       console.log('✓ Found headline:', result.headline);
       break;
+    } else {
+      headlineAttempts.push(`  → Skipped (no professional keywords)`);
     }
+  }
+  
+  if (!result.headline) {
+    console.log('⚠ No headline found. Attempts:');
+    headlineAttempts.forEach(attempt => console.log(attempt));
   }
 
   // Extract location - look in first 10 lines
@@ -271,46 +329,98 @@ function parseCV(text) {
 
   const skillsHeading = /^(?:(?:(?:technical|key|core|professional|relevant)\s+)?(?:skills|competencies|competences)(?:\s+(?:and|&)\s+(?:technologies|tools|expertise))?|technologies|tools\s+(?:and|&)\s+technologies|(?:technical\s+)?tech(?:nical)?\s+stack|compétences(?:\s+techniques)?|competences(?:\s+techniques)?)\s*[:\-|]?\s*(.*)$/i;
   const isSkillsHeading = line => skillsHeading.test(normalizeHeading(line));
-  const isExperienceHeading = line => /^(?:(?:professional|work)\s+)?experiences?(?:\s+(?:history|and employment))?$|^work history$|^experiences?(?: professionnelles?)?$/.test(normalizeHeading(line));
-  const isEducationHeading = line => /^(?:education|academic background|formation|etudes|diplomes?|academic qualifications)(?:\s+(?:and|&)\s+certifications)?$/.test(normalizeHeading(line));
-  const isOtherSectionHeading = line => /^(?:skills?|competences?|education|formation|etudes|(?:(?:professional|work)\s+)?experiences?(?:\s+(?:history|and employment|professionnelles?))?|projets?|projects?|certifications?|languages?|langues|references?|interests?|distinctions|awards|publications|volunteer experience)$/.test(normalizeHeading(line));
+  const isExperienceHeading = line => /^(?:(?:professional|work)\s+)?experiences?(?:\s+(?:history|and employment))?$|^work history$|^experiences?(?: professionnelles?)?$|^employment history$/.test(normalizeHeading(line));
+  const isEducationHeading = line => /^(?:education(?:\s+(?:and|&)\s+certifications?)?|academic background|formation|etudes|diplomes?|academic qualifications)(?:\s+(?:and|&)\s+certifications)?$/.test(normalizeHeading(line));
+  const isDegreeText = value => /bachelor|master|ph\.?d|doctor|degree|diploma|licen[cs]e|associate|b\.?sc|m\.?sc|dipl[oô]me|ing[eé]nieur|computer science|university degree|baccalaur[eé]at|baccalaureate/i.test(value);
+  const isOtherSectionHeading = line => /^(?:skills?|competences?(?:\s+techniques?)?|education(?:\s+(?:and|&)\s+certifications?)?|academic background|formation|etudes|diplomes?|academic qualifications|(?:(?:professional|work)\s+)?experiences?(?:\s+(?:history|and employment|professionnelles?))?|employment history|projets?|projects?|certifications?|languages?|langues|references?|interests?|distinctions?(?:\s+(?:(?:et|and|&)\s+)?(?:competitions?|awards?|hackathons?))?(?:\s+international(?:e|es|s)?)?|awards?(?:\s+(?:and|&)\s+(?:honou?rs?|hackathons?))?|honou?rs?(?:\s+(?:and|&)\s+awards?)?|hackathons?|achievements?|realisations?|publications?|volunteer experience|extracurricular activities?|activities?(?:\s+(?:and|&)\s+(?:clubs|societies))?|clubs?(?:\s+(?:and|&)\s+(?:activities|societies|organizations|organisations))?|(?:student\s+)?organizations?|organisations?|memberships?|leadership(?:\s+(?:et|and|&)\s+engagement(?:\s+associatif)?)?|engagement(?:\s+associatif)?|community involvement)$/.test(normalizeHeading(line));
+  
+  // Check if line is NOT a technical skill (filters out awards, clubs, etc.)
+  const isNonTechnicalContent = line => {
+    const lower = line.toLowerCase();
+    return /(?:award|prix|distinction|competition|concours|hackathon|club|association|organization|organisation|membership|volunteer|benevolat|leadership|engagement|community|activit[eé]|societ[eéy])/i.test(lower);
+  };
+  
+  const hasFollowingEntryHeader = startIndex => {
+    for (let i = startIndex; i < lines.length; i++) {
+      if (isOtherSectionHeading(lines[i]) || findDateRange(lines[i])) return false;
+      if (!/^[-•*]\s*/.test(lines[i]) && !isLocationText(lines[i])) return true;
+    }
+    return false;
+  };
 
   const skillsSectionIndex = lines.findIndex(isSkillsHeading);
   if (skillsSectionIndex !== -1) {
     console.log('✓ Found skills section at line', skillsSectionIndex);
     const headingMatch = lines[skillsSectionIndex].match(skillsHeading);
     const addSkills = line => {
+      // Skip lines that are clearly not skills (awards, clubs, etc.)
+      if (isNonTechnicalContent(line)) {
+        console.log('⊗ Skipping non-technical line:', line);
+        return;
+      }
+      
       const content = line.includes(':') ? line.slice(line.indexOf(':') + 1) : line;
-      result.skills.push(...content.split(/[,•|;]|\s+\/\s+/)
+      const extractedSkills = content.split(/[,•|;]|\s+\/\s+/)
         .map(skill => skill.trim().replace(/^[-–]\s*/, ''))
-        .filter(skill => skill.length > 1 && skill.length < 50));
+        .filter(skill => {
+          // Filter out empty, too long, or non-technical items
+          if (!skill || skill.length < 2 || skill.length > 50) return false;
+          // Filter out if it looks like awards/clubs
+          if (isNonTechnicalContent(skill)) return false;
+          return true;
+        });
+      
+      result.skills.push(...extractedSkills);
     };
 
     if (headingMatch?.[1]) addSkills(headingMatch[1]);
     for (let i = skillsSectionIndex + 1; i < lines.length && i < skillsSectionIndex + 60; i++) {
       const line = lines[i];
-      if (isOtherSectionHeading(line)) break;
+      if (isOtherSectionHeading(line)) {
+        console.log('→ Stopped at next section:', line);
+        break;
+      }
       addSkills(line);
     }
   }
   result.skills = [...new Map(result.skills.map(skill => [skill.toLowerCase(), skill])).values()];
-  console.log('✓ Found', result.skills.length, 'skills');
+  console.log('✓ Found', result.skills.length, 'unique skills:', result.skills.join(', '));
 
   const expSectionIndex = lines.findIndex(isExperienceHeading);
   if (expSectionIndex !== -1) {
     console.log('✓ Found experience section at line', expSectionIndex);
     let currentExp = null;
     let pendingHeader = "";
+    let pendingDateRange = null;
     const saveExperience = () => {
       if (currentExp?.position && currentExp.company && currentExp.startDate) {
         currentExp.description = currentExp.description.trim();
         result.experience.push(currentExp);
+        console.log('→ Saved experience:', currentExp.position, 'at', currentExp.company);
+      } else if (currentExp) {
+        console.log('⊗ Skipping incomplete experience:', JSON.stringify(currentExp));
       }
+    };
+    const startExperience = (header, range) => {
+      const parts = splitTitleAndOrganization(header);
+      currentExp = {
+        position: parts.title.slice(0, 150),
+        company: parts.organization.slice(0, 200),
+        location: "",
+        startDate: range.startDate,
+        endDate: range.endDate,
+        isCurrent: range.isCurrent,
+        description: ""
+      };
+      console.log('→ Started experience:', currentExp.position);
     };
 
     for (let i = expSectionIndex + 1; i < lines.length; i++) {
       const line = lines[i];
-      if (isOtherSectionHeading(line)) break;
+      if (isOtherSectionHeading(line)) {
+        console.log('→ Experience section ended at:', line);
+        break;
+      }
       const dateRange = findDateRange(line);
       if (dateRange) {
         let header = line.slice(0, dateRange.index).replace(/[|,:;\s-]+$/, "").trim();
@@ -318,26 +428,31 @@ function parseCV(text) {
         if (pendingHeader) header = header ? `${pendingHeader} | ${header}` : pendingHeader;
         if (header) {
           saveExperience();
-          const parts = splitTitleAndOrganization(header);
-          currentExp = {
-            position: parts.title.slice(0, 150),
-            company: parts.organization.slice(0, 200),
-            location: isLocationText(line.slice(0, dateRange.index)) ? line.slice(0, dateRange.index).replace(/[|,:;\s-]+$/, "").trim() : "",
-            startDate: dateRange.startDate,
-            endDate: dateRange.endDate,
-            isCurrent: dateRange.isCurrent,
-            description: ""
-          };
+          startExperience(header, dateRange);
+          if (isLocationText(line.slice(0, dateRange.index))) {
+            currentExp.location = line.slice(0, dateRange.index).replace(/[|,:;\s-]+$/, "").trim();
+          }
+        } else if (currentExp && hasFollowingEntryHeader(i + 1)) {
+          saveExperience();
+          currentExp = null;
+          pendingDateRange = dateRange;
         } else if (currentExp) {
           currentExp.startDate = dateRange.startDate;
           currentExp.endDate = dateRange.endDate;
           currentExp.isCurrent = dateRange.isCurrent;
+        } else {
+          pendingDateRange = dateRange;
         }
         pendingHeader = "";
         continue;
       }
 
       const isBullet = /^[-•*]\s*/.test(line);
+      if (!currentExp && pendingDateRange && isBullet && pendingHeader) {
+        startExperience(pendingHeader, pendingDateRange);
+        pendingDateRange = null;
+        pendingHeader = "";
+      }
       if (currentExp && !isBullet && !isLocationText(line) &&
           ((lines[i + 1] && findDateRange(lines[i + 1])) ||
            (lines[i + 2] && findDateRange(lines[i + 2])))) {
@@ -346,68 +461,184 @@ function parseCV(text) {
           : line;
       } else if (currentExp) {
         if (!currentExp.location && isLocationText(line)) currentExp.location = line;
+        else if (!currentExp.company && !isBullet) currentExp.company = line.slice(0, 200);
         else if (isBullet) currentExp.description += `${line.replace(/^[-•*]\s*/, "").trim()} `;
+      } else if (pendingDateRange && !isBullet && !isLocationText(line)) {
+        pendingHeader = pendingHeader ? `${pendingHeader} | ${line}` : line;
       } else if (!isLocationText(line)) {
         pendingHeader = pendingHeader ? `${pendingHeader} | ${line}` : line;
       }
     }
+    if (!currentExp && pendingDateRange && pendingHeader) {
+      startExperience(pendingHeader, pendingDateRange);
+    }
     saveExperience();
-    console.log('✓ Found', result.experience.length, 'experience entries');
+    console.log('✓ Total experience entries:', result.experience.length);
   }
 
   const eduSectionIndex = lines.findIndex(isEducationHeading);
   if (eduSectionIndex !== -1) {
     console.log('✓ Found education section at line', eduSectionIndex);
     let currentEdu = null;
+    let pendingDateRange = null;
     const saveEducation = () => {
       if (currentEdu?.degree && currentEdu.institution) {
         currentEdu.description = currentEdu.description.trim();
         result.education.push(currentEdu);
+        console.log('→ Saved education:', currentEdu.degree, 'at', currentEdu.institution, 'dates:', currentEdu.startDate, 'to', currentEdu.endDate);
+      } else if (currentEdu) {
+        console.log('⊗ Skipping incomplete education - degree:', currentEdu.degree, 'institution:', currentEdu.institution);
       }
     };
-    const startEducation = (header, range) => {
-      const parts = header.split(/\s+\|\s+/).map(part => part.trim()).filter(Boolean);
+    const startEducation = range => {
       currentEdu = {
-        degree: (parts[0] || header).slice(0, 150),
-        institution: (parts[1] || "").slice(0, 200),
+        degree: "",
+        institution: "",
         startDate: range?.startDate || null,
         endDate: range?.endDate || null,
         description: ""
       };
+      console.log('→ Started education entry with dates:', range?.startDate, 'to', range?.endDate);
+    };
+    const addEducationHeader = header => {
+      const parts = header.split(/\s+\|\s+/).map(part => part.trim()).filter(Boolean);
+      if (parts.length > 1) {
+        currentEdu.degree = parts[0].slice(0, 150);
+        currentEdu.institution = parts.slice(1).join(" | ").slice(0, 200);
+        console.log('→ Set degree and institution from pipe-separated:', currentEdu.degree, '|', currentEdu.institution);
+        return;
+      }
+      const value = header.trim();
+      const looksLikeDegree = isDegreeText(value);
+      if (looksLikeDegree && !currentEdu.degree) {
+        currentEdu.degree = value.slice(0, 150);
+        console.log('→ Set degree:', currentEdu.degree);
+      } else if (!currentEdu.institution) {
+        currentEdu.institution = value.slice(0, 200);
+        console.log('→ Set institution:', currentEdu.institution);
+      } else {
+        currentEdu.description += `${value} `;
+      }
     };
 
     for (let i = eduSectionIndex + 1; i < lines.length; i++) {
       const line = lines[i];
-      if (isOtherSectionHeading(line)) break;
+      if (isOtherSectionHeading(line)) {
+        console.log('→ Education section ended at:', line);
+        break;
+      }
+      
       const dateRange = findDateRange(line);
       if (dateRange) {
         const header = line.slice(0, dateRange.index).replace(/[|,:;\s-]+$/, "").trim();
+        console.log('→ Found date range in line:', line);
+        console.log('  Header before date:', header);
+        console.log('  Date range:', dateRange.startDate, 'to', dateRange.endDate);
+        
         if (header && !isLocationText(header)) {
+          // Save previous and start new
+          if (currentEdu?.degree && currentEdu?.institution) {
+            saveEducation();
+          }
+          if (!currentEdu || (currentEdu.degree && currentEdu.institution)) {
+            startEducation(dateRange);
+          }
+          currentEdu.startDate = dateRange.startDate;
+          currentEdu.endDate = dateRange.endDate;
+          addEducationHeader(header);
+        } else if (currentEdu?.degree && currentEdu.institution && hasFollowingEntryHeader(i + 1)) {
           saveEducation();
-          startEducation(header, dateRange);
+          currentEdu = null;
+          pendingDateRange = dateRange;
         } else if (currentEdu) {
           currentEdu.startDate = dateRange.startDate;
           currentEdu.endDate = dateRange.endDate;
+          console.log('→ Updated current education dates');
+        } else {
+          pendingDateRange = dateRange;
+          console.log('→ Stored pending date range for next entry');
         }
         continue;
       }
 
-      const looksLikeDegree = /bachelor|master|ph\.?d|doctor|degree|diploma|licen[cs]e|associate|b\.?sc|m\.?sc|diplôme|ingénieur|computer science|university degree/i.test(line);
-      if (!currentEdu || looksLikeDegree || line.includes(" | ")) {
-        if (currentEdu) saveEducation();
-        startEducation(line, null);
-      } else if (!currentEdu.institution && !isLocationText(line)) {
+      // Check for single year at end of line (like "Bachelor Degree 2020")
+      const singleYear = line.match(/((?:19|20)\d{2})$/);
+      if (singleYear) {
+        const header = line.slice(0, -singleYear[1].length).replace(/[|,:;\s-]+$/, "").trim();
+        console.log('→ Found single year at end of line:', singleYear[1]);
+        console.log('  Header:', header);
+        
+        if (!header) {
+          if (currentEdu) {
+            currentEdu.endDate = `${singleYear[1]}-12-31`;
+            console.log('→ Set end date to year:', currentEdu.endDate);
+          }
+          continue;
+        }
+        if (isDegreeText(header) || header.includes(" | ")) {
+          if (currentEdu?.degree && currentEdu.institution) saveEducation();
+          if (!currentEdu || (currentEdu.degree && currentEdu.institution)) startEducation(null);
+          addEducationHeader(header);
+          currentEdu.endDate = `${singleYear[1]}-12-31`;
+          console.log('→ Set graduation year:', singleYear[1]);
+          pendingDateRange = null;
+          continue;
+        }
+      }
+
+      const looksLikeDegree = isDegreeText(line);
+      if (isLocationText(line)) {
+        console.log('→ Skipping location line:', line);
+        continue;
+      }
+      
+      // Start new entry if we don't have one
+      if (!currentEdu) {
+        startEducation(pendingDateRange);
+        pendingDateRange = null;
+      }
+      
+      // If current entry is complete and this looks like a new entry, save and start fresh
+      if ((currentEdu.degree && currentEdu.institution) && (looksLikeDegree || line.includes(" | "))) {
+        console.log('→ Current entry complete, starting new entry for:', line);
+        saveEducation();
+        startEducation(pendingDateRange);
+        pendingDateRange = null;
+      }
+      
+      if (line.includes(" | ")) {
+        addEducationHeader(line);
+      } else if (looksLikeDegree && !currentEdu.degree) {
+        currentEdu.degree = line.slice(0, 150);
+        console.log('→ Set degree from line:', currentEdu.degree);
+      } else if (!currentEdu.institution && !looksLikeDegree) {
         currentEdu.institution = line.slice(0, 200);
-      } else if (!isLocationText(line)) {
+        console.log('→ Set institution from line:', currentEdu.institution);
+      } else {
         currentEdu.description += `${line} `;
       }
     }
     saveEducation();
-    console.log('✓ Found', result.education.length, 'education entries');
+    console.log('✓ Total education entries extracted:', result.education.length);
+    result.education.forEach((edu, idx) => {
+      console.log(`  ${idx + 1}. ${edu.degree} at ${edu.institution} (${edu.startDate} to ${edu.endDate})`);
+    });
   }
 
   console.log('=== Parse Complete ===');
-  console.log('Extracted data:', JSON.stringify(result, null, 2));
+  console.log('===== EXTRACTED DATA =====');
+  console.log('Name:', result.name);
+  console.log('Email:', result.email);
+  console.log('Phone:', result.phone);
+  console.log('Location:', result.location);
+  console.log('HEADLINE:', result.headline);
+  console.log('Bio:', result.bio ? result.bio.substring(0, 100) + '...' : null);
+  console.log('LinkedIn:', result.linkedin);
+  console.log('GitHub:', result.github);
+  console.log('Skills:', result.skills.length, 'skills');
+  console.log('Experience:', result.experience.length, 'entries');
+  console.log('Education:', result.education.length, 'entries');
+  console.log('=========================');
   
   return result;
 }
@@ -477,19 +708,6 @@ router.post("/upload", ...requireRole("CANDIDATE"), upload.single('cv'), handle(
     if (!cvText.trim()) {
       await fs.unlink(filePath).catch(() => {});
       return res.status(422).json({ error: "No selectable text was found in the CV. Upload a text-based PDF, DOCX, or TXT file." });
-    }
-
-    if (cvText && Array.isArray(parsedData.skills)) {
-      const { rows: catalogSkills } = await pool.query("SELECT name FROM skills");
-      const matchedCatalogSkills = catalogSkills
-        .filter(({ name }) => new RegExp(
-          `(^|[^\\p{L}\\p{N}])${escapeRegExp(name)}(?![\\p{L}\\p{N}])`,
-          "iu"
-        ).test(cvText))
-        .map(skill => skill.name);
-      parsedData.skills = [...new Map(
-        [...parsedData.skills, ...matchedCatalogSkills].map(skill => [skill.toLowerCase(), skill])
-      ).values()];
     }
 
     // First, unset any existing default CV
