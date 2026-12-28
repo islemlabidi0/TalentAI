@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { api } from "../auth/api";
+import talentAiLogo from "../assets/talentai_logo.png";
 import "../styles/auth.css";
 
 function ActionForm({ title, description, path, button, children, extra, successRedirect }) {
@@ -37,7 +38,7 @@ function ActionForm({ title, description, path, button, children, extra, success
       <div className="auth-container">
         <div className="auth-card">
           <div className="auth-logo">
-            <h1>🎯 TalentAI</h1>
+            <img src={talentAiLogo} alt="TalentAI" className="auth-logo-img" />
           </div>
 
           <div className="auth-title">

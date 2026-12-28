@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
+import talentAiLogo from "../assets/talentai_logo.png";
 import "../styles/auth.css";
 
 export default function Login() {
@@ -29,7 +30,7 @@ export default function Login() {
       <div className="auth-container">
         <div className="auth-card">
           <div className="auth-logo">
-            <h1>🎯 TalentAI</h1>
+            <img src={talentAiLogo} alt="TalentAI" className="auth-logo-img" />
             <p className="tagline">Welcome back! Sign in to your account</p>
           </div>
 

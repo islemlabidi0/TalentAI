@@ -25,10 +25,11 @@
 }
 
 .header-logo-img {
-  height: 36px;
-  width: 36px;
+  height: 48px;
+  width: auto;
   object-fit: contain;
   border-radius: 8px;
+  display: block;
 }
 
 .header-logo h1 {

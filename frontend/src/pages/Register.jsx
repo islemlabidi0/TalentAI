@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../auth/api";
+import talentAiLogo from "../assets/talentai_logo.png";
 import "../styles/auth.css";
 
 export default function Register() {
@@ -34,7 +35,7 @@ export default function Register() {
       <div className="auth-container">
         <div className="auth-card">
           <div className="auth-logo">
-            <h1>🎯 TalentAI</h1>
+            <img src={talentAiLogo} alt="TalentAI" className="auth-logo-img" />
             <p className="tagline">AI-Powered Recruitment Platform</p>
           </div>
 

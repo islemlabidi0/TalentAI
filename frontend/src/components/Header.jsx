@@ -69,7 +69,6 @@ export default function Header() {
       <div className="header-container">
         <Link to={dashboardLink} className="header-logo">
           <img src={talentAiLogo} alt="TalentAI" className="header-logo-img" />
-          <h1>TalentAI</h1>
         </Link>
 
         <nav className="header-nav">

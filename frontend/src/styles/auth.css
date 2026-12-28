@@ -64,6 +64,14 @@
   margin-bottom: 2rem;
 }
 
+.auth-logo-img {
+  height: 72px;
+  width: auto;
+  object-fit: contain;
+  margin: 0 auto 0.6rem;
+  display: block;
+}
+
 .auth-logo h1 {
   font-size: 2.5rem;
   font-weight: 700;
