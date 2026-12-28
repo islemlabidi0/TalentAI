@@ -148,7 +148,7 @@ async function evaluateOneApplication(db, applicationId, { notify = true } = {})
       eventType: "EVALUATION_READY",
       title: result.eliminatory_alert ? "Candidate Review Required" : "Candidate Evaluation Ready",
       message: `${app.candidate_name} scored ${result.compatibility_score}/100 for "${app.job_title}"${alertNote}.`,
-      link: `/m5.html?tab=detail&applicationId=${applicationId}`,
+      link: `/recruiter/matching/${applicationId}`,
     });
   }
 

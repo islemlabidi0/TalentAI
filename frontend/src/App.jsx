@@ -8,6 +8,11 @@ import { ForgotPassword, ResetPassword, VerifyEmail } from "./pages/EmailPages";
 import CandidateProfile from "./pages/CandidateProfileNew";
 import RecruiterProfile from "./pages/RecruiterProfile";
 import RecruiterJobs from "./pages/RecruiterJobs";
+import M5MatchingPage from "./m5/M5MatchingPage";
+import M5ScoreDetailPage from "./m5/M5ScoreDetailPage";
+import M5TalentPoolPage from "./m5/M5TalentPoolPage";
+import M5NotificationsPage from "./m5/M5NotificationsPage";
+import M5PreferencesPage from "./m5/M5PreferencesPage";
 
 export default function App() {
   return (
@@ -20,12 +25,19 @@ export default function App() {
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/notifications" element={<M5NotificationsPage />} />
+            <Route path="/settings" element={<M5PreferencesPage />} />
+          </Route>
           <Route element={<ProtectedRoute role="CANDIDATE" />}>
             <Route path="/candidate" element={<CandidateProfile />} />
           </Route>
           <Route element={<ProtectedRoute role="RECRUITER" />}>
             <Route path="/recruiter" element={<RecruiterProfile />} />
             <Route path="/recruiter/jobs" element={<RecruiterJobs />} />
+            <Route path="/recruiter/matching" element={<M5MatchingPage />} />
+            <Route path="/recruiter/matching/:applicationId" element={<M5ScoreDetailPage />} />
+            <Route path="/recruiter/talent-pool" element={<M5TalentPoolPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

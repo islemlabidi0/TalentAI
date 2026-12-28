@@ -135,7 +135,7 @@ async function processNotificationEvents(db = pool, limit = 20) {
         eventType: "NEW_APPLICATION",
         title: "New Application Received",
         message: `${ev.candidate_name} applied for "${ev.job_title}". Automatic matching is queued.`,
-        link: `/m5.html?tab=ranking&jobId=${ev.job_id}`,
+        link: `/recruiter/matching`,
       });
     } else if (ev.event_type === "STATUS_CHANGE") {
       const label = STATUS_LABELS[ev.new_status] || ev.new_status;
@@ -144,7 +144,7 @@ async function processNotificationEvents(db = pool, limit = 20) {
         eventType: "STATUS_CHANGE",
         title: "Application Status Updated",
         message: `Your application for "${ev.job_title}" changed status to: ${label}.`,
-        link: `/m5.html?tab=notifications`,
+        link: `/notifications`,
       });
     }
 

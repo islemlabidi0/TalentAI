@@ -17,6 +17,20 @@
   height: 70px;
 }
 
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+}
+
+.header-logo-img {
+  height: 36px;
+  width: 36px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
 .header-logo h1 {
   font-size: 1.5rem;
   margin: 0;
@@ -63,6 +77,117 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+}
+
+.header-bell-wrap {
+  position: relative;
+}
+
+.header-bell-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--bg-gray);
+  border: 1px solid var(--border);
+  font-size: 1.1rem;
+}
+
+.header-bell-btn:hover {
+  border-color: var(--primary);
+}
+
+.header-bell-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--error);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.header-bell-popover {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 340px;
+  max-height: 420px;
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+}
+
+.header-bell-head {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-bell-markall {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.78rem;
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.header-bell-empty {
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.9rem;
+}
+
+.header-bell-item {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+}
+
+.header-bell-item.unread {
+  background: rgba(102, 126, 234, 0.08);
+}
+
+.header-bell-item:hover {
+  background: var(--bg-gray);
+}
+
+.header-bell-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text-heading);
+}
+
+.header-bell-msg {
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.header-bell-time {
+  font-size: 0.74rem;
+  color: var(--text-light);
+  margin-top: 0.2rem;
+}
+
+.header-bell-foot {
+  padding: 0.65rem 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .user-info {

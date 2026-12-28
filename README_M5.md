@@ -18,8 +18,8 @@ Built as an isolated, cleanly integrated module reusing the team's existing M1 a
   - `routes.js`: Recruiter-scoped ranking, score detail, criteria/eliminatory flags, manual override, talent pool, tasks, metrics, notifications, and preferences.
   - `seed-demo.js`: Separate demo seed script (`--with-users` or attaching to existing real M1/M2 rows, plus `--clean`).
   - `e2e.test.mjs`: End-to-end verification suite.
-- **`frontend/` (M5 separate entry, zero edits to teammate pages)**
-  - `m5.html`, `vite.m5.config.js`, `src/m5/` — runs on `http://localhost:5174`.
+- **`frontend/src/m5/`** — M5 pages integrated directly into the main React app (`http://localhost:5173`, matching M1/M2 styling and shared navbar):
+  - `/recruiter/matching`, `/recruiter/matching/:applicationId`, `/recruiter/talent-pool`, `/notifications`, `/settings`.
 
 ## Scoring Rules
 
@@ -51,11 +51,10 @@ Built as an isolated, cleanly integrated module reusing the team's existing M1 a
    # Remove ONLY demo records:
    node backend/m5/seed-demo.js --clean
    ```
-4. **Start all 4 services** (each in its own terminal):
+4. **Start all 3 services** (each in its own terminal):
    - **ML service (`:8000`):** `.\ml-service\.venv\Scripts\python.exe ml-service\app.py`
    - **Backend API + M5 worker (`:5000`):** `cd backend; npm start`
-   - **Main Frontend M1/M2 (`:5173`):** `cd frontend; npm run dev`
-   - **M5 Frontend (`:5174`):** `cd frontend; npx vite --config vite.m5.config.js`
+   - **Unified Frontend M1 + M2 + M5 (`:5173`):** `cd frontend; npm run dev`
 
 ## Running Tests
 
