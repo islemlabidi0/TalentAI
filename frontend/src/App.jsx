@@ -8,6 +8,7 @@ import { ForgotPassword, ResetPassword, VerifyEmail } from "./pages/EmailPages";
 import CandidateProfile from "./pages/CandidateProfileNew";
 import RecruiterProfile from "./pages/RecruiterProfile";
 import RecruiterJobs from "./pages/RecruiterJobs";
+import CvReportPage from "./m3/CvReportPage";
 import M5MatchingPage from "./m5/M5MatchingPage";
 import M5ScoreDetailPage from "./m5/M5ScoreDetailPage";
 import M5TalentPoolPage from "./m5/M5TalentPoolPage";
@@ -31,6 +32,7 @@ export default function App() {
           </Route>
           <Route element={<ProtectedRoute role="CANDIDATE" />}>
             <Route path="/candidate" element={<CandidateProfile />} />
+            <Route path="/candidate/cv-report" element={<CvReportPage />} />
           </Route>
           <Route element={<ProtectedRoute role="RECRUITER" />}>
             <Route path="/recruiter" element={<RecruiterProfile />} />

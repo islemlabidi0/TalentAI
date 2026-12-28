@@ -7,6 +7,7 @@ const path = require("path");
 const fs = require("fs").promises;
 const pdfParse = require("pdf-parse-fork");
 const mammoth = require("mammoth");
+const { scoreAndSaveCv } = require("../../m3");
 
 const handle = (fn) => (req, res, next) => fn(req, res).catch(next);
 
@@ -118,6 +119,20 @@ function splitTitleAndOrganization(value) {
     : { title: value.trim(), organization: "" };
 }
 
+// Word: mammoth.extractRawText drops list bullets, and parseCV needs them to find the
+// experience descriptions. So we read the HTML version and write each list item as "• ...".
+async function extractDocxText(filePath) {
+  const { value: html } = await mammoth.convertToHtml(
+    { path: filePath },
+    { convertImage: mammoth.images.imgElement(async () => ({ src: "" })) }
+  );
+  return html
+    .replace(/<li>/g, "\n• ")
+    .replace(/<br ?\/?>|<\/(?:p|h[1-6]|li|td|th|tr)>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+}
+
 // Improved CV text parser (extracts basic info from plain text)
 function parseCV(text) {
   const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line);
@@ -171,13 +186,6 @@ function parseCV(text) {
       result.linkedin = 'https://' + result.linkedin;
     }
     console.log('✓ Found LinkedIn:', result.linkedin);
-  } else if (text.toLowerCase().includes('linkedin') && text.toLowerCase().includes('github')) {
-    // Try to construct LinkedIn URL from context
-    const name = lines[0]?.toLowerCase().replace(/\s+/g, '-');
-    if (name) {
-      result.linkedin = `https://linkedin.com/in/${name}`;
-      console.log('✓ Constructed LinkedIn:', result.linkedin);
-    }
   }
 
   // Extract GitHub
@@ -310,9 +318,8 @@ function parseCV(text) {
       // Collect next few lines until we hit a section header
       for (let j = i + 1; j < Math.min(i + 15, lines.length); j++) {
         const nextLine = lines[j];
-        const lowerNext = nextLine.toLowerCase();
-        // Stop at next major section
-        if (/^(formation|education|experience|compétences|skills|projets|projects)/i.test(lowerNext)) {
+        // Stop at next major section (normalizeHeading removes accents: "EXPÉRIENCE" -> "experience")
+        if (/^(formation|education|etudes|(professional |work )?experience|competences|skills|projets|projects)/.test(normalizeHeading(nextLine))) {
           break;
         }
         if (nextLine.length > 30) {
@@ -658,14 +665,14 @@ router.post("/upload", ...requireRole("CANDIDATE"), upload.single('cv'), handle(
     // Read file content
     let parsedData = null;
     let cvText = "";
+    let pageCount = null; // known for PDF only
     const fileExtension = path.extname(fileName).toLowerCase();
     
     if (fileExtension === '.txt') {
       cvText = await fs.readFile(filePath, 'utf-8');
       parsedData = parseCV(cvText);
     } else if (fileExtension === '.docx') {
-      const docxData = await mammoth.extractRawText({ path: filePath });
-      cvText = docxData.value;
+      cvText = await extractDocxText(filePath);
       parsedData = parseCV(cvText);
     } else if (fileExtension === '.pdf') {
       // Parse PDF
@@ -675,11 +682,12 @@ router.post("/upload", ...requireRole("CANDIDATE"), upload.single('cv'), handle(
         console.log('PDF parse type:', typeof pdfParse);
         
         // pdf-parse returns a function directly
-        const pdfData = await pdfParse(dataBuffer);
+        const pdfData = await pdfParse(new Uint8Array(dataBuffer)); // own copy: pdf.js misreads small shared Buffers (Node 24+)
         console.log('PDF extracted text length:', pdfData.text.length);
         console.log('PDF text preview:', pdfData.text.substring(0, 200));
         
         cvText = pdfData.text;
+        pageCount = pdfData.numpages;
         parsedData = parseCV(cvText);
       } catch (pdfError) {
         console.error('PDF parsing error:', pdfError.message);
@@ -733,9 +741,13 @@ router.post("/upload", ...requireRole("CANDIDATE"), upload.single('cv'), handle(
       [cv.cv_id, JSON.stringify(parsedData)]
     );
 
+    // M3: ATS score (stays null if the Python service is not running)
+    const ats = await scoreAndSaveCv(pool, cv.cv_id, { text: cvText, parsedData, pageCount });
+
     res.json({
       cv,
       parsedData,
+      ats,
       message: "CV uploaded successfully. Please review and update your profile."
     });
 
@@ -749,7 +761,7 @@ router.post("/upload", ...requireRole("CANDIDATE"), upload.single('cv'), handle(
 // Get user's CVs
 router.get("/", ...requireRole("CANDIDATE"), handle(async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT c.*, ca.parsed_data 
+    `SELECT c.*, ca.parsed_data, ca.ats_score, ca.issues, ca.recommendations
      FROM cvs c
      LEFT JOIN cv_analyses ca ON c.cv_id = ca.cv_id
      WHERE c.candidate_id = $1 

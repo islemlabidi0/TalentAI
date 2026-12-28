@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { api, uploadFile } from "../auth/api";
 import { useAuth } from "../auth/AuthContext";
 import Header from "../components/Header";
 import Modal from "../components/Modal";
 import CVUpload from "../components/CVUpload";
 import "../styles/profile.css";
+import "../m3/m3.css";
 
 export default function CandidateProfile() {
   const { user } = useAuth();
+  const location = useLocation();
   const [profile, setProfile] = useState({});
   const [education, setEducation] = useState([]);
   const [experience, setExperience] = useState([]);
@@ -31,7 +34,9 @@ export default function CandidateProfile() {
 
   // Modal states
   const [isEditingBasicInfo, setIsEditingBasicInfo] = useState(false);
-  const [isUploadingCV, setIsUploadingCV] = useState(false);
+  // M3: the CV report page can send the candidate here with the upload window open
+  const [isUploadingCV, setIsUploadingCV] = useState(Boolean(location.state?.openCvUpload));
+  const [uploadedCvScore, setUploadedCvScore] = useState(undefined); // undefined = no upload yet, null = no score
   const [isAddingEducation, setIsAddingEducation] = useState(false);
   const [isEditingEducation, setIsEditingEducation] = useState(false);
   const [isAddingExperience, setIsAddingExperience] = useState(false);
@@ -278,13 +283,6 @@ export default function CandidateProfile() {
           normalize(left.position) === normalize(right.position) &&
           normalize(left.company) === normalize(right.company);
 
-        for (const oldEntry of existingExperience) {
-          const replacedByCV = parsedData.experience.some(exp => sameExperience(oldEntry, exp));
-          if (String(oldEntry.start_date).slice(0, 10) === "2024-01-01" && !replacedByCV) {
-            await api(`/me/profile/experience/${oldEntry.experience_id}`, undefined, "DELETE");
-          }
-        }
-
         for (const exp of parsedData.experience) {
           if (exp.position && exp.company && exp.startDate) {
             try {
@@ -324,17 +322,6 @@ export default function CandidateProfile() {
         const sameEducation = (left, right) =>
           normalize(left.degree) === normalize(right.degree) &&
           normalize(left.institution) === normalize(right.institution);
-
-        // These dates were hard-coded by the previous CV importer, not parsed from the CV.
-        for (const oldEntry of existingEducation) {
-          const wasImportedWithPlaceholderDates =
-            String(oldEntry.start_date).slice(0, 10) === "2020-09-01" &&
-            String(oldEntry.end_date).slice(0, 10) === "2024-06-01";
-          const replacedByCV = parsedData.education.some(edu => sameEducation(oldEntry, edu));
-          if (wasImportedWithPlaceholderDates && !replacedByCV) {
-            await api(`/me/profile/education/${oldEntry.education_id}`, undefined, "DELETE");
-          }
-        }
 
         for (const edu of parsedData.education) {
           if (edu.degree && edu.institution) {
@@ -434,7 +421,9 @@ export default function CandidateProfile() {
   };
 
   const handleCVUpload = async (file) => {
-    return await uploadFile('/me/cv/upload', file);
+    const data = await uploadFile('/me/cv/upload', file);
+    setUploadedCvScore(data.ats?.ats_score ?? null);
+    return data;
   };
 
   if (loading) return <div className="loading">Loading your profile...</div>;
@@ -519,6 +508,12 @@ export default function CandidateProfile() {
           >
             📄 Upload CV
           </button>
+
+          {uploadedCvScore !== undefined && (
+            <Link to="/candidate/cv-report" className="btn-view-report">
+              {uploadedCvScore === null ? "View your CV report" : `View your CV score: ${uploadedCvScore}/100`}
+            </Link>
+          )}
         </aside>
 
         {/* Main Content */}

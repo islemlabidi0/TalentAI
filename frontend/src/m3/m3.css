@@ -1,0 +1,48 @@
+/* Page rapport du CV. Les cartes et les barres viennent de m5.css. */
+.m3-page { width: 100%; }
+
+.m3-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+}
+.m3-summary-text { flex: 1 1 260px; min-width: 0; }
+.m3-summary-text h2 { overflow-wrap: anywhere; }
+.m3-score { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+
+.m3-level { align-self: center; margin-left: 0.5rem; }
+.m3-level.good { background: var(--success-bg); color: #2e7d32; }
+.m3-level.medium { background: var(--warning-bg); color: #8a5200; }
+.m3-level.weak { background: var(--error-bg); color: #c62828; }
+
+.m3-columns { align-items: start; }
+
+.m3-bar-fill { height: 100%; border-radius: 999px; }
+.m3-bar-fill.good { background: var(--success); }
+.m3-bar-fill.medium { background: var(--warning); }
+.m3-issue { margin: 0.35rem 0 0; font-size: 0.88rem; color: #616161; }
+
+.m3-advice { list-style: none; display: grid; gap: 0.75rem; margin-bottom: 1.25rem; }
+.m3-advice li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.m3-gain { background: var(--success-bg); color: #2e7d32; }
+.m3-note { margin: 1rem 0; font-size: 0.88rem; color: #616161; }
+
+/* Bouton du profil, visible après l'envoi d'un CV */
+.btn-view-report {
+  display: block;
+  margin: -1rem 2rem 2rem;
+  padding: 0.8rem;
+  border: 2px solid var(--primary);
+  border-radius: 10px;
+  font-weight: 600;
+  text-align: center;
+}

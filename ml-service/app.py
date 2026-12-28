@@ -10,6 +10,7 @@ import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict
 
+from ats import analyze_cv
 from metrics import compute_metrics
 from scoring import WEIGHTS, evaluate_application
 
@@ -69,6 +70,14 @@ class ScoringHandler(BaseHTTPRequestHandler):
                     continue
                 results.append(evaluate_application(entry.get("candidate") or {}, entry.get("job") or {}))
             self._send_json(200, {"results": results})
+            return
+
+        if self.path == "/ats":  # M3: CV quality score
+            text = payload.get("text")
+            if not isinstance(text, str):
+                self._send_json(400, {"error": "Body must include 'text' string"})
+                return
+            self._send_json(200, analyze_cv(text, payload.get("parsed_data"), payload.get("page_count")))
             return
 
         if self.path == "/metrics":
