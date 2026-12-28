@@ -7,6 +7,7 @@ const authRoutes = require("./src/routes/auth");
 const profileRoutes = require("./src/routes/profile");
 const skillsRoutes = require("./src/routes/skills");
 const cvRoutes = require("./src/routes/cv");
+const recruiterJobsRoutes = require("./src/routes/recruiterJobs");
 
 const app = express();
 
@@ -44,6 +45,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/me/profile", profileRoutes);
 app.use("/api/skills", skillsRoutes);
 app.use("/api/me/cv", cvRoutes);
+app.use("/api/recruiter/jobs", recruiterJobsRoutes);
 
 // 404 handler
 app.use((req, res) => {

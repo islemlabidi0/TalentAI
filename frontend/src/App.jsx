@@ -7,6 +7,7 @@ import Register from "./pages/Register";
 import { ForgotPassword, ResetPassword, VerifyEmail } from "./pages/EmailPages";
 import CandidateProfile from "./pages/CandidateProfileNew";
 import RecruiterProfile from "./pages/RecruiterProfile";
+import RecruiterJobs from "./pages/RecruiterJobs";
 
 export default function App() {
   return (
@@ -24,6 +25,7 @@ export default function App() {
           </Route>
           <Route element={<ProtectedRoute role="RECRUITER" />}>
             <Route path="/recruiter" element={<RecruiterProfile />} />
+            <Route path="/recruiter/jobs" element={<RecruiterJobs />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
