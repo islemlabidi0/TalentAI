@@ -1,0 +1,257 @@
+{
+  "cv1_reference.pdf": {
+    "text": "\n\nSami Fictif\nDéveloppeur React junior\nsami.fictif@example.com | +216 00 000 000 | Tunis, Tunisie\nhttps://www.linkedin.com/in/cv-fictif-talentai\nhttps://github.com/cv-fictif-talentai\nPROFIL\nDéveloppeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où\nje peux construire des interfaces claires et bien testées.\nCOMPÉTENCES\nJavaScript, TypeScript, React, Node.js, Express.js, PostgreSQL, HTML, CSS, Git, Docker\nEXPÉRIENCE PROFESSIONNELLE\nDéveloppeur React | Alpha Web Fictif\nTunis, Tunisie | Janvier 2024 - Présent\n•Création de 12 écrans React pour une application de réservation\n•Réduction du temps de chargement de 4 à 2 secondes\n•Écriture de 80 tests automatiques avec Jest\nDéveloppeur web stagiaire | Studio Beta Fictif\nAriana, Tunisie | Février 2023 - Décembre 2023\n•Développement d'une API Express.js reliée à PostgreSQL\n•Correction de 35 anomalies signalées par les utilisateurs\nFORMATION\nLicence en Informatique | Institut Fictif des Technologies\nTunis, Tunisie | 2020 - 2023\nLANGUES\nArabe : langue maternelle\nFrançais : courant\nAnglais : intermédiaire",
+    "parsed_data": {
+      "name": "Sami Fictif",
+      "email": "sami.fictif@example.com",
+      "phone": "+216 00 000 000",
+      "location": "Tunis, Tunisie",
+      "headline": "Développeur React junior",
+      "bio": "Développeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où je peux construire des interfaces claires et bien testées.",
+      "linkedin": "https://www.linkedin.com/in/cv-fictif-talentai",
+      "github": "https://github.com/cv-fictif-talentai",
+      "portfolio": null,
+      "education": [
+        {
+          "degree": "Licence en Informatique",
+          "institution": "Institut Fictif des Technologies",
+          "startDate": "2020-01-01",
+          "endDate": "2023-12-31",
+          "description": ""
+        }
+      ],
+      "experience": [
+        {
+          "position": "Développeur React",
+          "company": "Alpha Web Fictif",
+          "location": "Tunis, Tunisie",
+          "startDate": "2024-01-01",
+          "endDate": null,
+          "isCurrent": true,
+          "description": "Création de 12 écrans React pour une application de réservation Réduction du temps de chargement de 4 à 2 secondes Écriture de 80 tests automatiques avec Jest"
+        },
+        {
+          "position": "Développeur web stagiaire",
+          "company": "Studio Beta Fictif",
+          "location": "Ariana, Tunisie",
+          "startDate": "2023-02-01",
+          "endDate": "2023-12-31",
+          "isCurrent": false,
+          "description": "Développement d'une API Express.js reliée à PostgreSQL Correction de 35 anomalies signalées par les utilisateurs"
+        }
+      ],
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Express.js",
+        "PostgreSQL",
+        "HTML",
+        "CSS",
+        "Git",
+        "Docker"
+      ]
+    },
+    "page_count": 1
+  },
+  "cv2_sans_dates.pdf": {
+    "text": "\n\nSami Fictif\nDéveloppeur React junior\nsami.fictif@example.com | +216 00 000 000 | Tunis, Tunisie\nhttps://www.linkedin.com/in/cv-fictif-talentai\nhttps://github.com/cv-fictif-talentai\nPROFIL\nDéveloppeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où\nje peux construire des interfaces claires et bien testées.\nCOMPÉTENCES\nJavaScript, TypeScript, React, Node.js, Express.js, PostgreSQL, HTML, CSS, Git, Docker\nEXPÉRIENCE PROFESSIONNELLE\nDéveloppeur React | Alpha Web Fictif\nTunis, Tunisie\n•Création de 12 écrans React pour une application de réservation\n•Réduction du temps de chargement de 4 à 2 secondes\n•Écriture de 80 tests automatiques avec Jest\nDéveloppeur web stagiaire | Studio Beta Fictif\nAriana, Tunisie\n•Développement d'une API Express.js reliée à PostgreSQL\n•Correction de 35 anomalies signalées par les utilisateurs\nFORMATION\nLicence en Informatique | Institut Fictif des Technologies\nTunis, Tunisie | 2020 - 2023\nLANGUES\nArabe : langue maternelle\nFrançais : courant\nAnglais : intermédiaire",
+    "parsed_data": {
+      "name": "Sami Fictif",
+      "email": "sami.fictif@example.com",
+      "phone": "+216 00 000 000",
+      "location": "Tunis, Tunisie",
+      "headline": "Développeur React junior",
+      "bio": "Développeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où je peux construire des interfaces claires et bien testées.",
+      "linkedin": "https://www.linkedin.com/in/cv-fictif-talentai",
+      "github": "https://github.com/cv-fictif-talentai",
+      "portfolio": null,
+      "education": [
+        {
+          "degree": "Licence en Informatique",
+          "institution": "Institut Fictif des Technologies",
+          "startDate": "2020-01-01",
+          "endDate": "2023-12-31",
+          "description": ""
+        }
+      ],
+      "experience": [],
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Express.js",
+        "PostgreSQL",
+        "HTML",
+        "CSS",
+        "Git",
+        "Docker"
+      ]
+    },
+    "page_count": 1
+  },
+  "cv3_sans_competences.pdf": {
+    "text": "\n\nSami Fictif\nDéveloppeur React junior\nsami.fictif@example.com | +216 00 000 000 | Tunis, Tunisie\nhttps://www.linkedin.com/in/cv-fictif-talentai\nhttps://github.com/cv-fictif-talentai\nPROFIL\nDéveloppeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où\nje peux construire des interfaces claires et bien testées.\nEXPÉRIENCE PROFESSIONNELLE\nDéveloppeur React | Alpha Web Fictif\nTunis, Tunisie | Janvier 2024 - Présent\n•Création de 12 écrans React pour une application de réservation\n•Réduction du temps de chargement de 4 à 2 secondes\n•Écriture de 80 tests automatiques avec Jest\nDéveloppeur web stagiaire | Studio Beta Fictif\nAriana, Tunisie | Février 2023 - Décembre 2023\n•Développement d'une API Express.js reliée à PostgreSQL\n•Correction de 35 anomalies signalées par les utilisateurs\nFORMATION\nLicence en Informatique | Institut Fictif des Technologies\nTunis, Tunisie | 2020 - 2023\nLANGUES\nArabe : langue maternelle\nFrançais : courant\nAnglais : intermédiaire",
+    "parsed_data": {
+      "name": "Sami Fictif",
+      "email": "sami.fictif@example.com",
+      "phone": "+216 00 000 000",
+      "location": "Tunis, Tunisie",
+      "headline": "Développeur React junior",
+      "bio": "Développeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où je peux construire des interfaces claires et bien testées. Développeur React | Alpha Web Fictif Tunis, Tunisie | Janvier 2024 - Présent •Création de 12 écrans React pour une application de réservation •Réduction du temps de chargement de 4 à 2 secondes •Écriture de 80 tests automatiques avec Jest Développeur web stagiaire | Studio Beta Fictif Ariana, Tunisie | Février 2023 - Décembre 2023 •Développement d'une API Express.js reliée à PostgreSQL •Correction de 35 anomalies signalées par les utilisateurs",
+      "linkedin": "https://www.linkedin.com/in/cv-fictif-talentai",
+      "github": "https://github.com/cv-fictif-talentai",
+      "portfolio": null,
+      "education": [
+        {
+          "degree": "Licence en Informatique",
+          "institution": "Institut Fictif des Technologies",
+          "startDate": "2020-01-01",
+          "endDate": "2023-12-31",
+          "description": ""
+        }
+      ],
+      "experience": [
+        {
+          "position": "Développeur React",
+          "company": "Alpha Web Fictif",
+          "location": "Tunis, Tunisie",
+          "startDate": "2024-01-01",
+          "endDate": null,
+          "isCurrent": true,
+          "description": "Création de 12 écrans React pour une application de réservation Réduction du temps de chargement de 4 à 2 secondes Écriture de 80 tests automatiques avec Jest"
+        },
+        {
+          "position": "Développeur web stagiaire",
+          "company": "Studio Beta Fictif",
+          "location": "Ariana, Tunisie",
+          "startDate": "2023-02-01",
+          "endDate": "2023-12-31",
+          "isCurrent": false,
+          "description": "Développement d'une API Express.js reliée à PostgreSQL Correction de 35 anomalies signalées par les utilisateurs"
+        }
+      ],
+      "skills": []
+    },
+    "page_count": 1
+  },
+  "cv4_deux_colonnes.pdf": {
+    "text": "\n\nCONTACT\nsami.fictif@example.com\n+216 00 000 000\nTunis, Tunisie\nlinkedin.com/in/cv-fictif-talentai\ngithub.com/cv-fictif-talentai\nCOMPÉTENCES\nJavaScript\nTypeScript\nReact\nNode.js\nExpress.js\nPostgreSQL\nHTML\nCSS\nGit\nDocker\nLANGUES\nArabe : langue maternelle\nFrançais : courant\nAnglais : intermédiaire\nSami Fictif\nDéveloppeur React junior\nPROFIL\nDéveloppeur web junior avec trois ans de pratique sur React et\nNode.js. Je cherche un poste où je peux construire des interfaces\nclaires et bien testées.\nEXPÉRIENCE PROFESSIONNELLE\nDéveloppeur React | Alpha Web Fictif\nTunis, Tunisie | Janvier 2024 - Présent\n•Création de 12 écrans React pour une application de réservation\n•Réduction du temps de chargement de 4 à 2 secondes\n•Écriture de 80 tests automatiques avec Jest\nDéveloppeur web stagiaire | Studio Beta Fictif\nAriana, Tunisie | Février 2023 - Décembre 2023\n•Développement d'une API Express.js reliée à PostgreSQL\n•Correction de 35 anomalies signalées par les utilisateurs\nFORMATION\nLicence en Informatique | Institut Fictif des Technologies\nTunis, Tunisie | 2020 - 2023",
+    "parsed_data": {
+      "name": "CONTACT",
+      "email": "sami.fictif@example.com",
+      "phone": "+216 00 000 000",
+      "location": "Tunis, Tunisie",
+      "headline": null,
+      "bio": "Développeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où je peux construire des interfaces Développeur React | Alpha Web Fictif Tunis, Tunisie | Janvier 2024 - Présent •Création de 12 écrans React pour une application de réservation •Réduction du temps de chargement de 4 à 2 secondes •Écriture de 80 tests automatiques avec Jest Développeur web stagiaire | Studio Beta Fictif Ariana, Tunisie | Février 2023 - Décembre 2023 •Développement d'une API Express.js reliée à PostgreSQL •Correction de 35 anomalies signalées par les utilisateurs",
+      "linkedin": "https://linkedin.com/in/cv-fictif-talentai",
+      "github": "https://github.com/cv-fictif-talentai",
+      "portfolio": null,
+      "education": [
+        {
+          "degree": "Licence en Informatique",
+          "institution": "Institut Fictif des Technologies",
+          "startDate": "2020-01-01",
+          "endDate": "2023-12-31",
+          "description": ""
+        }
+      ],
+      "experience": [
+        {
+          "position": "Développeur React",
+          "company": "Alpha Web Fictif",
+          "location": "Tunis, Tunisie",
+          "startDate": "2024-01-01",
+          "endDate": null,
+          "isCurrent": true,
+          "description": "Création de 12 écrans React pour une application de réservation Réduction du temps de chargement de 4 à 2 secondes Écriture de 80 tests automatiques avec Jest"
+        },
+        {
+          "position": "Développeur web stagiaire",
+          "company": "Studio Beta Fictif",
+          "location": "Ariana, Tunisie",
+          "startDate": "2023-02-01",
+          "endDate": "2023-12-31",
+          "isCurrent": false,
+          "description": "Développement d'une API Express.js reliée à PostgreSQL Correction de 35 anomalies signalées par les utilisateurs"
+        }
+      ],
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Express.js",
+        "PostgreSQL",
+        "HTML",
+        "CSS",
+        "Git",
+        "Docker"
+      ]
+    },
+    "page_count": 1
+  },
+  "cv5_scanne.pdf": {
+    "text": "\n\n",
+    "parsed_data": {},
+    "page_count": 1
+  },
+  "cv6_word.docx": {
+    "text": "Sami Fictif\nDéveloppeur React junior\nsami.fictif@example.com | +216 00 000 000 | Tunis, Tunisie\nhttps://www.linkedin.com/in/cv-fictif-talentai\nhttps://github.com/cv-fictif-talentai\nPROFIL\nDéveloppeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où je peux construire des interfaces claires et bien testées.\nCOMPÉTENCES\nJavaScript, TypeScript, React, Node.js, Express.js, PostgreSQL, HTML, CSS, Git, Docker\nEXPÉRIENCE PROFESSIONNELLE\nDéveloppeur React | Alpha Web Fictif\nTunis, Tunisie | Janvier 2024 - Présent\n\n• Création de 12 écrans React pour une application de réservation\n\n• Réduction du temps de chargement de 4 à 2 secondes\n\n• Écriture de 80 tests automatiques avec Jest\nDéveloppeur web stagiaire | Studio Beta Fictif\nAriana, Tunisie | Février 2023 - Décembre 2023\n\n• Développement d'une API Express.js reliée à PostgreSQL\n\n• Correction de 35 anomalies signalées par les utilisateurs\nFORMATION\nLicence en Informatique | Institut Fictif des Technologies\nTunis, Tunisie | 2020 - 2023\nLANGUES\nArabe : langue maternelle\nFrançais : courant\nAnglais : intermédiaire\n",
+    "parsed_data": {
+      "name": "Sami Fictif",
+      "email": "sami.fictif@example.com",
+      "phone": "+216 00 000 000",
+      "location": "Tunis, Tunisie",
+      "headline": "Développeur React junior",
+      "bio": "Développeur web junior avec trois ans de pratique sur React et Node.js. Je cherche un poste où je peux construire des interfaces claires et bien testées.",
+      "linkedin": "https://www.linkedin.com/in/cv-fictif-talentai",
+      "github": "https://github.com/cv-fictif-talentai",
+      "portfolio": null,
+      "education": [
+        {
+          "degree": "Licence en Informatique",
+          "institution": "Institut Fictif des Technologies",
+          "startDate": "2020-01-01",
+          "endDate": "2023-12-31",
+          "description": ""
+        }
+      ],
+      "experience": [
+        {
+          "position": "Développeur React",
+          "company": "Alpha Web Fictif",
+          "location": "Tunis, Tunisie",
+          "startDate": "2024-01-01",
+          "endDate": null,
+          "isCurrent": true,
+          "description": "Création de 12 écrans React pour une application de réservation Réduction du temps de chargement de 4 à 2 secondes Écriture de 80 tests automatiques avec Jest"
+        },
+        {
+          "position": "Développeur web stagiaire",
+          "company": "Studio Beta Fictif",
+          "location": "Ariana, Tunisie",
+          "startDate": "2023-02-01",
+          "endDate": "2023-12-31",
+          "isCurrent": false,
+          "description": "Développement d'une API Express.js reliée à PostgreSQL Correction de 35 anomalies signalées par les utilisateurs"
+        }
+      ],
+      "skills": [
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "Node.js",
+        "Express.js",
+        "PostgreSQL",
+        "HTML",
+        "CSS",
+        "Git",
+        "Docker"
+      ]
+    },
+    "page_count": null
+  }
+}
