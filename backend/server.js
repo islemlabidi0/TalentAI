@@ -8,6 +8,9 @@ const profileRoutes = require("./src/routes/profile");
 const skillsRoutes = require("./src/routes/skills");
 const cvRoutes = require("./src/routes/cv");
 const recruiterJobsRoutes = require("./src/routes/recruiterJobs");
+const recruiterApplicantsRoutes = require("./src/routes/recruiterApplicants");
+const recruiterAssistantRoutes = require("./src/routes/recruiterAssistant");
+const jobsRoutes = require("./src/routes/jobs");
 const { router: m5Routes, startWorker: startM5Worker } = require("./m5");
 
 const app = express();
@@ -47,6 +50,9 @@ app.use("/api/me/profile", profileRoutes);
 app.use("/api/skills", skillsRoutes);
 app.use("/api/me/cv", cvRoutes);
 app.use("/api/recruiter/jobs", recruiterJobsRoutes);
+app.use("/api/recruiter/jobs", recruiterApplicantsRoutes);
+app.use("/api/recruiter/assistant", recruiterAssistantRoutes);
+app.use("/api/jobs", jobsRoutes);
 app.use("/api/m5", m5Routes);
 
 // 404 handler

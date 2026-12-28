@@ -1,0 +1,108 @@
+.cjobs-page {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 2rem 3rem;
+}
+
+.cjobs-header { margin-bottom: 1.5rem; }
+.cjobs-header h1 { margin: 0; font-size: 1.9rem; color: var(--text-heading); }
+.cjobs-header p { margin: 0.3rem 0 0; color: var(--text-light); }
+
+.cjobs-search-bar {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto auto;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+.cjobs-search-bar input,
+.cjobs-search-bar select {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  font-size: 0.95rem;
+}
+.cjobs-search-bar input:focus,
+.cjobs-search-bar select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.12);
+}
+
+.cjobs-tags-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+}
+.cjobs-tags-label { font-size: 0.85rem; font-weight: 600; color: var(--text-light); margin-right: 0.25rem; }
+.cjobs-skill-pill {
+  padding: 0.32rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+.cjobs-skill-pill:hover { border-color: var(--primary); color: var(--primary); }
+.cjobs-skill-pill.active { background: var(--gradient); border-color: transparent; color: #fff; }
+
+.cjobs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1.25rem;
+}
+.cjobs-card {
+  background: var(--bg);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 1.4rem;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.cjobs-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: rgba(102, 126, 234, 0.35); }
+.cjobs-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.cjobs-card-top h3 { margin: 0; font-size: 1.12rem; color: var(--text-heading); }
+.cjobs-company { margin: 0.15rem 0 0; font-size: 0.9rem; color: var(--text-light); font-weight: 500; }
+.cjobs-meta { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; font-size: 0.84rem; color: var(--text-light); }
+.cjobs-desc { margin: 0; font-size: 0.9rem; color: var(--text); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cjobs-reqs { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cjobs-req { padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.76rem; font-weight: 500; }
+.cjobs-req.required { background: rgba(102, 126, 234, 0.12); color: var(--primary-dark); }
+.cjobs-req.preferred { background: var(--info-bg); color: #1565c0; }
+
+.cjobs-badge-applied {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--success-bg);
+  color: var(--success);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cjobs-card-footer { margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; }
+.cjobs-empty { text-align: center; background: var(--bg); border-radius: 16px; padding: 3rem 1.5rem; box-shadow: var(--shadow-sm); color: var(--text-light); }
+.cjobs-empty h3 { color: var(--text-heading); margin-bottom: 0.4rem; }
+
+/* Detail view */
+.cjobs-back { display: inline-flex; margin-bottom: 1rem; font-size: 0.9rem; font-weight: 500; }
+.cjobs-detail { background: var(--bg); border-radius: 16px; padding: 2rem; box-shadow: var(--shadow-md); display: flex; flex-direction: column; gap: 1.25rem; }
+.cjobs-detail h1 { margin: 0; font-size: 1.75rem; color: var(--text-heading); }
+.cjobs-detail-desc { margin: 0; white-space: pre-line; color: var(--text); line-height: 1.7; }
+.cjobs-detail-req { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; padding: 0.65rem 0.9rem; background: var(--bg-gray); border-radius: 10px; }
+.cjobs-detail-req small { color: var(--text-light); margin-left: auto; }
+.cjobs-apply-box { background: var(--bg-gray); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; }
+.cjobs-apply-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.cjobs-apply-row select { flex: 1; min-width: 220px; padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); font-size: 0.92rem; }
+
+@media (max-width: 768px) {
+  .cjobs-page { padding: 0 1rem 2rem; }
+  .cjobs-search-bar, .cjobs-grid { grid-template-columns: 1fr; }
+  .cjobs-detail { padding: 1.25rem; }
+}

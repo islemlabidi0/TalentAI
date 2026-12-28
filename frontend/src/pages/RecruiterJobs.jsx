@@ -1,25 +1,27 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../auth/api";
 import Header from "../components/Header";
 import JobFormModal from "../components/JobFormModal";
+import RecruiterAssistant from "../components/RecruiterAssistant";
 import "../styles/jobs.css";
 
 const TABS = [
-  { key: "ALL", label: "Toutes" },
-  { key: "PUBLISHED", label: "Publiées" },
-  { key: "DRAFT", label: "Brouillons" },
-  { key: "CLOSED", label: "Fermées" },
+  { key: "ALL", label: "All" },
+  { key: "PUBLISHED", label: "Published" },
+  { key: "DRAFT", label: "Drafts" },
+  { key: "CLOSED", label: "Closed" },
 ];
 
 const STATUS_LABEL = {
-  PUBLISHED: "Publiée",
-  DRAFT: "Brouillon",
-  CLOSED: "Fermée",
+  PUBLISHED: "Published",
+  DRAFT: "Draft",
+  CLOSED: "Closed",
 };
 
 function formatDeadline(value) {
-  if (!value) return "Sans date limite";
-  return new Date(value).toLocaleDateString("fr-FR");
+  if (!value) return "No deadline";
+  return new Date(value).toLocaleDateString("en-US");
 }
 
 export default function RecruiterJobs() {
@@ -29,6 +31,7 @@ export default function RecruiterJobs() {
   const [message, setMessage] = useState({ text: "", type: "success" });
   const [modalOpen, setModalOpen] = useState(false);
   const [editingJob, setEditingJob] = useState(null);
+  const [assistantOpen, setAssistantOpen] = useState(false);
 
   const notify = (text, type = "success") => {
     setMessage({ text, type });
@@ -42,7 +45,7 @@ export default function RecruiterJobs() {
         if (active) setJobs(data);
       })
       .catch((err) => {
-        if (active) notify(err.message || "Erreur de chargement des offres", "error");
+        if (active) notify(err.message || "Failed to load job offers.", "error");
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -69,27 +72,27 @@ export default function RecruiterJobs() {
         ? prev.map((j) => (j.job_id === savedJob.job_id ? savedJob : j))
         : [savedJob, ...prev];
     });
-    notify(editingJob ? "Offre mise à jour." : "Offre créée avec succès.");
+    notify(editingJob ? "Job offer updated." : "Job offer created successfully.");
   };
 
   const handleStatusChange = async (job, nextStatus) => {
     try {
       const updated = await api(`/recruiter/jobs/${job.job_id}/status`, { status: nextStatus }, "PATCH");
       setJobs((prev) => prev.map((j) => (j.job_id === updated.job_id ? updated : j)));
-      notify(`Statut mis à jour : ${STATUS_LABEL[nextStatus]}.`);
+      notify(`Status updated: ${STATUS_LABEL[nextStatus]}.`);
     } catch (err) {
-      notify(err.message || "Impossible de changer le statut.", "error");
+      notify(err.message || "Could not update job status.", "error");
     }
   };
 
   const handleDelete = async (job) => {
-    if (!window.confirm(`Supprimer l'offre « ${job.title} » ?`)) return;
+    if (!window.confirm(`Delete job offer "${job.title}"?`)) return;
     try {
       await api(`/recruiter/jobs/${job.job_id}`, undefined, "DELETE");
       setJobs((prev) => prev.filter((j) => j.job_id !== job.job_id));
-      notify("Offre supprimée.");
+      notify("Job offer deleted.");
     } catch (err) {
-      notify(err.message || "Impossible de supprimer l'offre.", "error");
+      notify(err.message || "Could not delete job offer.", "error");
     }
   };
 
@@ -102,12 +105,17 @@ export default function RecruiterJobs() {
       <main className="jobs-page">
         <div className="jobs-header">
           <div>
-            <h1>Mes offres d&apos;emploi</h1>
-            <p>Créez, publiez et gérez les critères de présélection de vos postes.</p>
+            <h1>My Job Offers</h1>
+            <p>Create, publish, and manage preselection criteria for your positions.</p>
           </div>
-          <button type="button" className="btn-primary" onClick={openCreate}>
-            + Nouvelle offre
-          </button>
+          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+            <button type="button" className="btn-outline" onClick={() => setAssistantOpen(true)}>
+              ✨ AI Candidate Assistant
+            </button>
+            <button type="button" className="btn-primary" onClick={openCreate}>
+              + New Job
+            </button>
+          </div>
         </div>
 
         {message.text && (
@@ -130,18 +138,18 @@ export default function RecruiterJobs() {
         </div>
 
         {loading ? (
-          <div className="loading">Chargement de vos offres...</div>
+          <div className="loading">Loading your job offers...</div>
         ) : filteredJobs.length === 0 ? (
           <div className="jobs-empty">
-            <h3>Aucune offre trouvée</h3>
+            <h3>No job offers found</h3>
             <p>
               {jobs.length === 0
-                ? "Publiez votre première offre pour commencer à recevoir des candidatures."
-                : "Aucune offre ne correspond à ce filtre."}
+                ? "Publish your first job offer to start receiving applications."
+                : "No job offers match this filter."}
             </p>
             {jobs.length === 0 && (
               <button type="button" className="btn-primary" onClick={openCreate}>
-                + Créer ma première offre
+                + Create my first job
               </button>
             )}
           </div>
@@ -160,7 +168,7 @@ export default function RecruiterJobs() {
                   {job.location && <span>📍 {job.location}</span>}
                   {job.contract_type && <span>📄 {job.contract_type}</span>}
                   <span>📅 {formatDeadline(job.deadline)}</span>
-                  <span>👥 {job.applications_count ?? 0} candidature(s)</span>
+                  <span>👥 {job.applications_count ?? 0} applicant(s)</span>
                 </div>
 
                 <p className="job-desc">{job.description}</p>
@@ -176,26 +184,29 @@ export default function RecruiterJobs() {
                 )}
 
                 <div className="job-actions">
+                  <Link to={`/recruiter/jobs/${job.job_id}/applicants`} className="btn-outline btn-sm">
+                    View Applicants ({job.applications_count ?? 0})
+                  </Link>
                   <button type="button" className="btn-outline btn-sm" onClick={() => openEdit(job)}>
-                    Modifier
+                    Edit
                   </button>
                   {job.status !== "PUBLISHED" && (
                     <button type="button" className="btn-outline btn-sm" onClick={() => handleStatusChange(job, "PUBLISHED")}>
-                      Publier
+                      Publish
                     </button>
                   )}
                   {job.status === "PUBLISHED" && (
                     <button type="button" className="btn-outline btn-sm" onClick={() => handleStatusChange(job, "CLOSED")}>
-                      Fermer
+                      Close
                     </button>
                   )}
                   {job.status !== "DRAFT" && (
                     <button type="button" className="btn-outline btn-sm" onClick={() => handleStatusChange(job, "DRAFT")}>
-                      Brouillon
+                      Draft
                     </button>
                   )}
                   <button type="button" className="btn-danger btn-sm" onClick={() => handleDelete(job)}>
-                    Supprimer
+                    Delete
                   </button>
                 </div>
               </article>
@@ -213,6 +224,7 @@ export default function RecruiterJobs() {
           onSaved={handleSaved}
         />
       )}
+      <RecruiterAssistant open={assistantOpen} onClose={() => setAssistantOpen(false)} />
     </>
   );
 }
