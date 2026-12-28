@@ -14,27 +14,36 @@ export default function RecruiterProfile() {
   const [messageType, setMessageType] = useState("success");
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [formData, setFormData] = useState({});
+  const [jobsStats, setJobsStats] = useState({ active: 0, total: 0, applications: 0 });
 
   useEffect(() => {
-    loadProfile();
-  }, []);
-
-  async function loadProfile() {
-    try {
-      const data = await api("/me/profile");
-      setProfile(data);
-      setFormData({
-        companyName: data.company_name || "",
-        position: data.position || "",
-        website: data.website || "",
+    let active = true;
+    Promise.all([api("/me/profile"), api("/recruiter/jobs")])
+      .then(([data, jobs]) => {
+        if (!active) return;
+        setProfile(data);
+        setFormData({
+          companyName: data.company_name || "",
+          position: data.position || "",
+          website: data.website || "",
+        });
+        setJobsStats({
+          active: jobs.filter((j) => j.status === "PUBLISHED").length,
+          total: jobs.length,
+          applications: jobs.reduce((sum, j) => sum + Number(j.applications_count || 0), 0),
+        });
+      })
+      .catch((err) => {
+        console.error("Error loading profile:", err);
+        if (active) setMessage("Error loading profile");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
-      setLoading(false);
-    } catch (err) {
-      console.error("Error loading profile:", err);
-      setMessage("Error loading profile");
-      setLoading(false);
-    }
-  }
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleProfileUpdate(e) {
     e.preventDefault();
@@ -163,16 +172,16 @@ export default function RecruiterProfile() {
             <h3>Quick Stats</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "1.5rem", marginTop: "1.5rem" }}>
               <div style={{ textAlign: "center", padding: "1.5rem", background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", borderRadius: "16px", color: "white" }}>
-                <h3 style={{ margin: "0 0 0.5rem", fontSize: "2.5rem", fontWeight: "700" }}>0</h3>
+                <h3 style={{ margin: "0 0 0.5rem", fontSize: "2.5rem", fontWeight: "700" }}>{jobsStats.active}</h3>
                 <p style={{ margin: "0", fontSize: "0.95rem", opacity: "0.9" }}>Active Jobs</p>
               </div>
               <div style={{ textAlign: "center", padding: "1.5rem", background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)", borderRadius: "16px", color: "white" }}>
-                <h3 style={{ margin: "0 0 0.5rem", fontSize: "2.5rem", fontWeight: "700" }}>0</h3>
-                <p style={{ margin: "0", fontSize: "0.95rem", opacity: "0.9" }}>Applications</p>
+                <h3 style={{ margin: "0 0 0.5rem", fontSize: "2.5rem", fontWeight: "700" }}>{jobsStats.total}</h3>
+                <p style={{ margin: "0", fontSize: "0.95rem", opacity: "0.9" }}>Total Jobs</p>
               </div>
               <div style={{ textAlign: "center", padding: "1.5rem", background: "linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)", borderRadius: "16px", color: "white" }}>
-                <h3 style={{ margin: "0 0 0.5rem", fontSize: "2.5rem", fontWeight: "700" }}>0</h3>
-                <p style={{ margin: "0", fontSize: "0.95rem", opacity: "0.9" }}>Reviewed</p>
+                <h3 style={{ margin: "0 0 0.5rem", fontSize: "2.5rem", fontWeight: "700" }}>{jobsStats.applications}</h3>
+                <p style={{ margin: "0", fontSize: "0.95rem", opacity: "0.9" }}>Applications</p>
               </div>
             </div>
           </section>
