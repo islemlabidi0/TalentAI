@@ -1,0 +1,228 @@
+.m5-page {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 2rem 3rem;
+}
+
+.m5-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.m5-page-header h1 {
+  margin: 0;
+  font-size: 1.85rem;
+  color: var(--text-heading);
+}
+
+.m5-page-header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-light);
+}
+
+.m5-card {
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-light);
+  margin-bottom: 1.25rem;
+}
+
+.m5-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.m5-card h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--text-heading);
+}
+
+.m5-card h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  color: var(--text-heading);
+}
+
+.m5-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.m5-table-wrap {
+  overflow-x: auto;
+}
+
+table.m5-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+table.m5-table th {
+  text-align: left;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-light);
+  padding: 0.75rem 0.9rem;
+  border-bottom: 2px solid var(--border-light);
+}
+
+table.m5-table td {
+  padding: 0.85rem 0.9rem;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+table.m5-table tr:hover td {
+  background: var(--bg-gray);
+}
+
+.m5-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.m5-pill.PRESELECTED { background: var(--success-bg); color: var(--success); }
+.m5-pill.BORDERLINE { background: var(--warning-bg); color: #b26a00; }
+.m5-pill.REJECTED { background: var(--error-bg); color: var(--error); }
+.m5-pill.info { background: var(--info-bg); color: #1565c0; }
+.m5-pill.neutral { background: var(--bg-gray); color: var(--text); border: 1px solid var(--border); }
+
+.m5-score-big {
+  font-size: 2.3rem;
+  font-weight: 800;
+  line-height: 1;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.m5-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.m5-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 1rem;
+}
+
+.m5-bar-row { margin-bottom: 0.85rem; }
+.m5-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+.m5-bar-track {
+  height: 10px;
+  background: var(--border-light);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.m5-bar-fill {
+  height: 100%;
+  background: var(--gradient);
+  border-radius: 999px;
+}
+
+.m5-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.m5-explain {
+  white-space: pre-wrap;
+  background: var(--bg-gray);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.m5-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--border-light);
+}
+.m5-toggle-row:last-child { border-bottom: none; }
+
+.m5-stat-box {
+  background: var(--bg-gray);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 1rem;
+}
+.m5-stat-box strong {
+  display: block;
+  font-size: 1.6rem;
+  color: var(--text-heading);
+}
+.m5-stat-box span {
+  font-size: 0.82rem;
+  color: var(--text-light);
+}
+
+.m5-notif-item {
+  padding: 1rem 1.25rem;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+.m5-notif-item.unread {
+  background: rgba(102, 126, 234, 0.07);
+  border-color: rgba(102, 126, 234, 0.35);
+}
+
+.m5-check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 500;
+  background: var(--bg);
+}
+.m5-check-chip.active {
+  background: var(--warning-bg);
+  border-color: var(--warning);
+}
+.m5-check-chip input {
+  width: auto;
+}
