@@ -30,7 +30,7 @@ router.get("/", requireAuth, handle(async (req, res) => {
   const { q, skill, tag, contract_type, location } = req.query;
   const candidateId = req.user.role === "CANDIDATE" ? req.user.id : null;
   const params = [candidateId];
-  const conditions = ["j.status = 'PUBLISHED'"];
+  const conditions = ["j.status = 'PUBLISHED'", "(j.deadline IS NULL OR j.deadline >= CURRENT_DATE)"];
 
   if (q && String(q).trim()) {
     params.push(`%${String(q).trim()}%`);
@@ -117,7 +117,7 @@ router.post("/:id/apply", ...requireRole("CANDIDATE"), handle(async (req, res) =
   const parsed = applySchema.safeParse(req.body || {});
   if (!parsed.success) return res.status(400).json({ error: "Invalid application payload." });
 
-  const { rows: jobRows } = await pool.query("SELECT job_id FROM jobs WHERE job_id = $1 AND status = 'PUBLISHED'", [jobId]);
+  const { rows: jobRows } = await pool.query("SELECT job_id FROM jobs WHERE job_id = $1 AND status = 'PUBLISHED' AND (deadline IS NULL OR deadline >= CURRENT_DATE)", [jobId]);
   if (!jobRows[0]) return res.status(404).json({ error: "Job not found or no longer accepting applications." });
 
   let cvId = parsed.data.cv_id || null;
