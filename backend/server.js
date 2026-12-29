@@ -54,6 +54,7 @@ app.use("/api/recruiter/jobs", recruiterApplicantsRoutes);
 app.use("/api/recruiter/assistant", recruiterAssistantRoutes);
 app.use("/api/jobs", jobsRoutes);
 app.use("/api/m5", m5Routes);
+app.use("/api/public", require("./src/routes/publicJobs"));
 
 // 404 handler
 app.use((req, res) => {
