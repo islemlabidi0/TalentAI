@@ -43,13 +43,13 @@
 .rappl-ats {
   padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  background: rgba(102, 126, 234, 0.14);
+  background: rgba(15, 118, 110, 0.14);
   color: var(--primary-dark);
   font-size: 0.75rem;
   font-weight: 700;
 }
 .rappl-skills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.rappl-skill { padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.76rem; font-weight: 500; background: rgba(102, 126, 234, 0.12); color: var(--primary-dark); }
+.rappl-skill { padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 0.76rem; font-weight: 500; background: rgba(15, 118, 110, 0.12); color: var(--primary-dark); }
 .rappl-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: auto; padding-top: 0.75rem; border-top: 1px solid var(--border-light); }
 .rappl-empty { text-align: center; background: var(--bg); border-radius: 16px; padding: 3rem 1.5rem; box-shadow: var(--shadow-sm); color: var(--text-light); }
 .rappl-empty h3 { color: var(--text-heading); margin-bottom: 0.35rem; }

@@ -3,4 +3,4 @@
 .latest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .latest-card { background: #fff; color: #1f2a44; border: 1px solid #e5e7eb; border-radius: 14px; padding: 20px; }
 .latest-card:hover { box-shadow: 0 8px 24px rgba(31, 42, 68, 0.12); }
-.latest-card a { color: #4f46e5; font-weight: 600; text-decoration: none; }
+.latest-card a { color: #0f766e; font-weight: 600; text-decoration: none; }

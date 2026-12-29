@@ -52,7 +52,7 @@
 .ai-assistant-skills-label { font-size: 0.78rem; font-weight: 600; color: var(--text-light); }
 .ai-assistant-tag { padding: 0.18rem 0.55rem; border-radius: 8px; font-size: 0.76rem; font-weight: 500; }
 .ai-assistant-tag.matched { background: var(--success-bg); color: var(--success); }
-.ai-assistant-tag.stack { background: rgba(102, 126, 234, 0.12); color: var(--primary-dark); }
+.ai-assistant-tag.stack { background: rgba(15, 118, 110, 0.12); color: var(--primary-dark); }
 
 .ai-assistant-sql-toggle {
   align-self: flex-start;

@@ -70,7 +70,7 @@
 }
 
 .nav-link.active {
-  background: rgba(102, 126, 234, 0.1);
+  background: rgba(15, 118, 110, 0.1);
   color: var(--primary);
 }
 
@@ -160,7 +160,7 @@
 }
 
 .header-bell-item.unread {
-  background: rgba(102, 126, 234, 0.08);
+  background: rgba(15, 118, 110, 0.08);
 }
 
 .header-bell-item:hover {

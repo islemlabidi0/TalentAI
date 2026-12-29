@@ -3,7 +3,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0f766e 0%, #052448 100%);
   padding: 2rem 1rem;
   position: relative;
   overflow: hidden;
@@ -75,7 +75,7 @@
 .auth-logo h1 {
   font-size: 2.5rem;
   font-weight: 700;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0f766e 0%, #052448 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -224,7 +224,7 @@
 
 .role-option input[type="radio"]:checked + label {
   border-color: var(--primary);
-  background: rgba(102, 126, 234, 0.05);
+  background: rgba(15, 118, 110, 0.05);
 }
 
 .role-option input[type="radio"]:checked + label .role-name {
