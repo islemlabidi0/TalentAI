@@ -165,14 +165,14 @@
 
 .btn-edit-sidebar:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 6px 20px rgba(15, 118, 110, 0.4);
 }
 
 .btn-upload-cv {
   width: calc(100% - 4rem);
   margin: 0 2rem 2rem;
   padding: 0.9rem;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0f766e 0%, #052448 100%);
   color: white;
   border: none;
   border-radius: 10px;
@@ -235,7 +235,7 @@
 
 .btn-add:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
 }
 
 /* ===== ABOUT CARD ===== */
@@ -376,7 +376,7 @@
   border-radius: 50%;
   background: white;
   border: 4px solid var(--primary);
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
   z-index: 1;
 }
 
@@ -390,7 +390,7 @@
 
 .timeline-content-modern:hover {
   transform: translateX(8px);
-  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.15);
+  box-shadow: 0 4px 20px rgba(15, 118, 110, 0.15);
 }
 
 .timeline-header-modern {
@@ -492,7 +492,7 @@
   background: var(--primary);
   color: white;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.3);
 }
 
 /* ===== MESSAGE ===== */
@@ -586,7 +586,7 @@
 .form-group select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.1);
 }
 
 .form-group textarea {
@@ -643,7 +643,7 @@
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 6px 20px rgba(15, 118, 110, 0.4);
 }
 
 .btn-primary:disabled {

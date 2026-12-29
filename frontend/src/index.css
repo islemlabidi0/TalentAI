@@ -1,9 +1,9 @@
 :root {
   /* Brand Colors - Matching Email Theme */
-  --primary: #667eea;
-  --primary-dark: #5568d3;
-  --secondary: #764ba2;
-  --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --primary: #0f766e;
+  --primary-dark: #115e59;
+  --secondary: #052448;
+  --gradient: linear-gradient(135deg, #0f766e 0%, #052448 100%);
   
   /* Neutrals */
   --text: #333333;
@@ -169,7 +169,7 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
 }
 
 input::placeholder, textarea::placeholder {
@@ -313,7 +313,7 @@ html {
 
 /* Selection */
 ::selection {
-  background: rgba(102, 126, 234, 0.3);
+  background: rgba(15, 118, 110, 0.3);
   color: var(--text-heading);
 }
 

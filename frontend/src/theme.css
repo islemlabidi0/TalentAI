@@ -1,0 +1,52 @@
+/* TalentAI theme: small improvements on top of the team's styles */
+:root { --ink: #1f2a44; --line: #e6e8f2; --soft: 0 4px 18px rgba(31, 42, 68, 0.07); }
+
+body { background: #f6f7fc; color: var(--ink); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { letter-spacing: -0.02em; line-height: 1.25; }
+
+/* Sticky navigation */
+body .app-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+body .nav-link { border-radius: 999px; padding: 0.4rem 0.9rem; }
+body .nav-link:hover, body .nav-link.active { background: #e6f7f3; color: #0f766e; }
+
+/* Same look for every card */
+body :is(.card, .job-card, .cjobs-card, .rappl-card, .m5-card, .profile-card, .feature-card, .how-card) {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--soft);
+  transition: transform 0.18s, box-shadow 0.18s; }
+body :is(.job-card, .cjobs-card, .rappl-card, .feature-card, .how-card):hover {
+  transform: translateY(-3px); box-shadow: 0 12px 28px rgba(79, 70, 229, 0.14); }
+
+/* Page width and breathing space */
+body :is(.jobs-page, .cjobs-page, .rappl-page) { max-width: 1150px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+
+/* Forms and buttons */
+body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea) {
+  border: 1px solid #d6d9e8; border-radius: 10px; }
+body :is(input, select, textarea, button, a):focus-visible { outline: 3px solid #5eead4; outline-offset: 2px; }
+body button { border-radius: 10px; }
+body button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Login and register */
+body .auth-card { border-radius: 20px; box-shadow: 0 20px 50px rgba(31, 42, 68, 0.14); }
+
+/* Phones */
+@media (max-width: 640px) {
+  body .home-title { font-size: 2.2rem; }
+  body .home-hero { padding: 3.5rem 1.25rem 2.5rem; }
+  body .header-container { flex-wrap: wrap; gap: 0.5rem; }
+  body .header-nav { order: 3; width: 100%; overflow-x: auto; }
+}
+/* Brand: colors taken from the TalentAI logo */
+:root { --primary: #0f766e; --primary-dark: #115e59; --secondary: #052448; --ink: #052448;
+  --gradient: linear-gradient(135deg, #052448 0%, #0f766e 100%); }
+body .app-header { border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, #052448, #10bfa0) 1; }
+body .home-hero { background: radial-gradient(circle at 85% 15%, rgba(16, 191, 160, 0.45), transparent 45%),
+  linear-gradient(135deg, #052448 0%, #0a3a5c 60%, #0f766e 100%); }
+body .home-hero .home-title { color: #fff; }
+body .home-hero .gradient-text { background: none; -webkit-text-fill-color: #5eead4; color: #5eead4; }
+body .btn-primary { background: #0f766e; color: #fff; }
+body .btn-primary:hover:not(:disabled) { background: #115e59; }
+body .home-hero .btn-primary { background: #10bfa0; color: #052448; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

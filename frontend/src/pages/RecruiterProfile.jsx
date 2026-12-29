@@ -171,7 +171,7 @@ export default function RecruiterProfile() {
           <section className="profile-card">
             <h3>Quick Stats</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "1.5rem", marginTop: "1.5rem" }}>
-              <div style={{ textAlign: "center", padding: "1.5rem", background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", borderRadius: "16px", color: "white" }}>
+              <div style={{ textAlign: "center", padding: "1.5rem", background: "linear-gradient(135deg, #0f766e 0%, #052448 100%)", borderRadius: "16px", color: "white" }}>
                 <h3 style={{ margin: "0 0 0.5rem", fontSize: "2.5rem", fontWeight: "700" }}>{jobsStats.active}</h3>
                 <p style={{ margin: "0", fontSize: "0.95rem", opacity: "0.9" }}>Active Jobs</p>
               </div>
