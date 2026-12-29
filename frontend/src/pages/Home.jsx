@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import "./Home.css";
+import LatestJobs from "../components/LatestJobs";
 
 export default function Home() {
   const { user } = useAuth();
@@ -66,6 +67,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <LatestJobs />
 
       {/* Features Section */}
       <section className="home-features">
