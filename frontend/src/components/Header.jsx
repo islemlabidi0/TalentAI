@@ -78,6 +78,9 @@ export default function Header() {
 
           {user.role === "CANDIDATE" && (
             <>
+              <NavLink to="/candidate/jobs" className="nav-link">
+                Jobs
+              </NavLink>
               <NavLink to="/candidate/cv-report" className="nav-link">
                 CV Report
               </NavLink>
